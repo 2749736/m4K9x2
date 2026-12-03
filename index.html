@@ -3,80 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CWSC - Calgary Wastewater Service & Compliance</title>
+    <title>Grease Trap Cleaning Calgary from $100 | 48-Hour Service | CWSC</title>
+    <meta name="description" content="Restaurant grease trap cleaning in Calgary for $100, serviced within 48 hours, before prep or after close. Photo-documented service and Bylaw 14M2012 compliance records.">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
+    <!-- Font Awesome 6.4.0 CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <!-- Google Fonts: Inter fallback for TT Commons Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- LocalBusiness Schema for Local SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "CWSC - Calgary Wastewater Service & Compliance",
+      "url": "https://calgarywastewater.ca",
+      "telephone": "+1-587-330-0977",
+      "email": "calgarywastewater@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "37 Richard Way SW",
+        "addressLocality": "Calgary",
+        "addressRegion": "AB",
+        "postalCode": "T3E 7M8",
+        "addressCountry": "CA"
+      },
+      "areaServed": ["Calgary", "Airdrie", "Cochrane", "Chestermere", "Okotoks"]
+    }
+    </script>
+
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0f7ff',
-                            100: '#e0effe',
-                            600: '#0F417B',
-                            700: '#0c3563',
-                            800: '#09294f',
-                            900: '#061c36',
-                            navy: '#0F417B',
+        try {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                50: '#f0f7ff',
+                                100: '#e0effe',
+                                600: '#0F417B',
+                                700: '#0c3563',
+                                800: '#09294f',
+                                900: '#061c36',
+                                navy: '#0F417B',
+                                sage: '#8BA38D',
+                            }
+                        },
+                        fontFamily: {
+                            sans: ['"TT Commons Pro"', 'Inter', 'sans-serif'],
+                            heading: ['Futura', '"Futura Condensed"', 'Arial', 'sans-serif'],
                         }
-                    },
-                    fontFamily: {
-                        sans: ['"TT Commons Pro"', 'Inter', 'sans-serif'],
-                        heading: ['Futura', '"Futura Condensed"', 'Arial', 'sans-serif'],
                     }
                 }
-            }
+            };
+        } catch (err) {
+            console.error('Tailwind config error:', err);
         }
     </script>
+
     <style>
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-        }
-        /* Apply Futura bold to headings globally */
+        /* Apply Futura bold to headings globally while preserving clean legibility */
         h1, h2, h3, h4, h5, h6 {
             font-family: Futura, "Futura Condensed", Arial, sans-serif !important;
             font-weight: bold !important;
         }
     </style>
 </head>
-<body class="bg-white text-slate-800 font-sans antialiased selection:bg-[#0F417B] selection:text-white">
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-[#0F417B] selection:text-white overflow-x-hidden">
 
-    <!-- Header Navigation -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-200">
+    <!-- 1. Sticky Crisp White Header -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 transition-all duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
-                
-                <!-- Brand Logo -->
-                <a href="#" class="flex items-center group">
-                    <img src="images/Logo-2.png" 
-                         alt="CWSC Calgary Wastewater Service & Compliance Logo" 
-                         class="h-16 sm:h-20 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-                         onerror="this.src='images/Logo-2.png'">
+
+                <!-- Brand Logo with clean text fallback mark -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <img id="header-logo-img"
+                         src="images/Logo-2.png"
+                         alt="CWSC Calgary Wastewater Service & Compliance Logo"
+                         class="h-12 sm:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                         onerror="this.classList.add('hidden'); document.getElementById('header-logo-fallback').classList.remove('hidden');">
+                    <span id="header-logo-fallback" class="hidden inline-flex items-center gap-2.5">
+                        <span class="w-10 h-10 bg-[#061c36] text-white flex items-center justify-center font-heading font-bold text-sm tracking-wider">CWSC</span>
+                        <span class="leading-tight text-left">
+                            <span class="block font-heading font-bold text-[#061c36] text-sm tracking-tight">CWSC</span>
+                            <span class="block text-[11px] font-medium text-slate-500">Calgary Wastewater Service &amp; Compliance</span>
+                        </span>
+                    </span>
                 </a>
 
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
-                    <a href="#about" class="hover:text-[#0F417B] transition-colors">What We Do</a>
-                    <a href="#services" class="hover:text-[#0F417B] transition-colors">Services</a>
-                    <a href="#contact" class="hover:text-[#0F417B] transition-colors">Contact Us</a>
-                </nav>
+                <!-- Desktop Navigation Links + Sage Green Phone CTA -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <nav class="flex items-center space-x-7 text-sm font-medium text-slate-600" aria-label="Primary Navigation">
+                        <a href="#how-it-works" class="hover:text-[#0F417B] transition-colors">How it works</a>
+                        <a href="#pricing" class="hover:text-[#0F417B] transition-colors">Pricing</a>
+                        <a href="#faq" class="hover:text-[#0F417B] transition-colors">FAQ</a>
+                    </nav>
 
-                <!-- Header CTA Button -->
-                <div class="hidden md:flex items-center">
-                    <a href="#contact" style="background-color: #8BA38D;" class="hover:opacity-90 text-white font-semibold px-5 py-2.5 shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-2 text-sm">
-                        <i class="fa-regular fa-calendar-check"></i>
-                        <span>Schedule Visit</span>
+                    <a href="tel:+15873300977" style="background-color: #4F6F52;" class="hover:opacity-90 text-white font-semibold px-5 py-2.5 shadow-sm transition-all duration-200 inline-flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-phone text-xs"></i>
+                        <span>Call (587) 330-0977</span>
                     </a>
                 </div>
 
-                <!-- Mobile menu button -->
-                <div class="md:hidden flex items-center">
-                    <button id="mobile-menu-button" type="button" class="text-slate-600 hover:text-slate-900 focus:outline-none p-2" aria-label="Toggle menu">
+                <!-- Mobile Header Controls -->
+                <div class="md:hidden flex items-center gap-2.5">
+                    <a href="tel:+15873300977" style="background-color: #4F6F52;" class="text-xs font-bold text-white px-3 py-2 inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>Call</span>
+                    </a>
+                    <button id="mobile-menu-button" type="button" class="text-slate-700 hover:text-[#061c36] focus:outline-none p-2" aria-label="Toggle menu" aria-expanded="false">
                         <i class="fa-solid fa-bars text-2xl"></i>
                     </button>
                 </div>
@@ -84,339 +121,623 @@
         </div>
 
         <!-- Mobile Navigation Drawer -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3">
-            <a href="#about" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-100">What We Do</a>
-            <a href="#services" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-100">Services</a>
-            <a href="#contact" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-100">Contact Us</a>
-            <a href="#contact" style="background-color: #8BA38D;" class="block w-full text-center text-white font-semibold py-3 shadow mt-4">Schedule Visit</a>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-2 text-slate-700">
+            <a href="#how-it-works" class="block px-3 py-2.5 text-base font-medium hover:bg-slate-100">How it works</a>
+            <a href="#pricing" class="block px-3 py-2.5 text-base font-medium hover:bg-slate-100">Pricing</a>
+            <a href="#faq" class="block px-3 py-2.5 text-base font-medium hover:bg-slate-100">FAQ</a>
+            <a href="#contact" style="background-color: #4F6F52;" class="block w-full text-center text-white font-semibold py-3 shadow mt-3">Request a cleaning</a>
         </div>
     </header>
 
     <main>
-        <!-- Hero Section (Left-aligned text with side gradient) -->
-        <section class="relative w-full h-[550px] flex items-center overflow-hidden bg-slate-900">
-            <!-- Background Image -->
-            <div class="absolute inset-0 z-0">
-                <img src="images/restcafe.jpg" 
-                     alt="Kitchen Wastewater Operations" 
-                     class="w-full h-full object-cover scale-105"
-                     onerror="this.src='https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=2000&q=80'">
+        <!-- 2. Two-Column White Hero Section with Multiply-Blended Underlayed Kitchen Photo -->
+        <section class="relative bg-white text-[#061c36] py-16 lg:py-24 border-b border-slate-200 overflow-hidden">
+            <!-- Subtle Multiply-Blended Underlayed Kitchen Image Behind a Clean White Gradient -->
+            <div class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+                <img src="images/restcafe.jpg"
+                     alt=""
+                     class="w-full h-full object-cover object-center opacity-15 mix-blend-multiply scale-105"
+                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=2000&q=80';">
+                <div class="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/75"></div>
             </div>
 
-            <!-- Soft Left-Side Gradient Overlay (Keeps right side of image clear) -->
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/50 to-transparent z-1"></div>
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-                <div class="max-w-2xl space-y-6 text-left">
-                    
-                    <!-- Badge -->
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-lg">
-                        <i class="fa-solid fa-shield-halved text-blue-400"></i>
-                        <span>Calgary Wastewater Compliance Partner</span>
-                    </div>
-                    
-                    <!-- Main Heading -->
-                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight drop-shadow-md">
-                        Guaranteed <br>
-                        Grease Trap Compliance
-                    </h1>
-                    
-                    <!-- Subtitle -->
-                    <p class="text-base sm:text-lg text-slate-200 max-w-xl font-normal leading-relaxed drop-shadow">
-                        Avoid $1,500 kitchen fines. We handle full city wastewater compliance and professional cleanouts for you.
-                    </p>
-
-                    <!-- CTAs -->
-                    <div class="pt-2 flex flex-col sm:flex-row items-start gap-4">
-                        <a href="#contact" style="background-color: #8BA38D;" class="w-full sm:w-auto hover:opacity-90 text-white font-bold px-7 py-3.5 shadow-2xl transition-all text-center text-sm">
-                            Schedule Inspection & Cleanout
-                        </a>
-                        <a href="#services" class="w-full sm:w-auto bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-semibold px-7 py-3.5 shadow-lg transition-all text-center text-sm">
-                            View Pricing Plans
-                        </a>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- 'What We Do' Section -->
-        <section id="about" class="py-20 bg-white border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <div class="text-center space-y-4 max-w-3xl mx-auto">
-                    <span class="text-black font-bold uppercase tracking-wider text-xs sm:text-sm">What We Do</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Complete Wastewater Management & Compliance
-                    </h2>
-                    <div class="w-16 h-1 bg-[#0F417B] mx-auto"></div>
-                </div>
-
-                <!-- Grid Layout incorporating the 2 Images and Content -->
-                <div class="mt-16 grid lg:grid-cols-12 gap-12 items-center">
-                    
-                    <!-- Left Images Collage -->
-                    <div class="lg:col-span-5 grid grid-cols-2 gap-4">
-                        <div class="relative overflow-hidden shadow-xl border border-slate-200 group h-64 sm:h-80 bg-white">
-                            <img src="images/greasetrap.jpg" 
-                                 alt="Clean Cafe Kitchen" 
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                 onerror="this.src='https://placehold.co/600x800/f8fafc/0f172a?text=Cafe+Interior'">
-                        </div>
-
-                        <div class="relative overflow-hidden shadow-xl border border-slate-200 group h-64 sm:h-80 mt-8 bg-white">
-                            <img src="images/inspector.jpg" 
-                                 alt="Professional Kitchen Maintenance" 
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                 onerror="this.src='https://placehold.co/600x800/f8fafc/0f172a?text=Service+Technician'">
-                        </div>
-                    </div>
-
-                    <!-- Right Main Content Block & Features -->
-                    <div class="lg:col-span-7 space-y-8">
-                        <!-- Clean card without the background gradient glow -->
-                        <div class="bg-white p-8 sm:p-10 border border-slate-200 shadow-xl relative overflow-hidden">
-                            <p class="text-lg sm:text-xl text-slate-700 font-medium leading-relaxed relative z-10">
-                                We provide <span class="text-slate-900 font-bold underline decoration-[#0F417B] decoration-2">reliable grease trap cleaning</span> backed by complete, full regulatory compliance reporting and digital record-keeping. We handle the dirty work and the paperwork.
-                            </p>
-                        </div>
-                        
-                        <div class="grid sm:grid-cols-3 gap-4 text-center">
-                            <div class="p-4 bg-white shadow-sm border border-slate-200">
-                                <div class="w-10 h-10 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center mx-auto mb-3">
-                                    <i class="fa-solid fa-shield-halved text-xl"></i>
-                                </div>
-                                <h3 class="font-bold text-slate-900 text-sm">Guaranteed Compliance</h3>
-                                <p class="text-xs text-slate-500 mt-1">Strict adherence to Calgary Bylaw standards</p>
-                            </div>
-
-                            <div class="p-4 bg-white shadow-sm border border-slate-200">
-                                <div class="w-10 h-10 bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-                                    <i class="fa-solid fa-face-smile text-xl"></i>
-                                </div>
-                                <h3 class="font-bold text-slate-900 text-sm">Zero Headache</h3>
-                                <p class="text-xs text-slate-500 mt-1">We take care of scheduling & maintenance</p>
-                            </div>
-
-                            <div class="p-4 bg-white shadow-sm border border-slate-200">
-                                <div class="w-10 h-10 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center mx-auto mb-3">
-                                    <i class="fa-solid fa-inbox text-xl"></i>
-                                </div>
-                                <h3 class="font-bold text-slate-900 text-sm">Audit-Ready Records</h3>
-                                <p class="text-xs text-slate-500 mt-1">Digital manifests certified by the City of Calgary</p>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-        <!-- 'Our Services' Section -->
-        <section id="services" class="py-20 bg-white border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <div class="text-center max-w-3xl mx-auto space-y-4 mb-12">
-                    <span class="text-black font-bold uppercase tracking-wider text-xs sm:text-sm">Pricing</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Our Services
-                    </h2>
-                    <div class="w-16 h-1 bg-[#0F417B] mx-auto"></div>
-                </div>
-
-                <!-- 6 Service Cards Grid -->
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    
-                    <!-- Service 1 (Highlighted as Most Popular) -->
-                    <div class="bg-white p-6 border-2 border-[#0F417B] shadow-md flex flex-col justify-between relative">
-                        <div class="absolute -top-3 right-6 bg-[#0F417B] text-white text-[10px] font-bold px-3 py-0.5 uppercase tracking-wider shadow">
-                            Most Popular
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-3">
-                                Grease Trap & Compliance Bundle (Under 200L)
-                            </h3>
-                            <p class="text-sm text-slate-500 leading-relaxed">
-                                Includes full grease trap maintenance & certification, compliance management portal, digital manifest generation & city inspector support.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1">
-                                Every 4 Weeks (Recurring)*
-                            </span>
-                            <span class="text-2xl font-extrabold text-[#0F417B]">$255</span>
-                        </div>
-                    </div>
-
-                    <!-- Service 2 -->
-                    <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-3">
-                                Digital Compliance Portal & Management
-                            </h3>
-                            <p class="text-sm text-slate-500 leading-relaxed">
-                                Automated digital manifests, 2-year audit archive & City of Calgary inspector support.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1">
-                                Monthly
-                            </span>
-                            <span class="text-2xl font-extrabold text-[#0F417B]">$25</span>
-                        </div>
-                    </div>
-
-                    <!-- Service 3 -->
-                    <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-3">
-                                Hydro Jetting Line Maintenance
-                            </h3>
-                            <p class="text-sm text-slate-500 leading-relaxed">
-                                Pipe line clearing and grease breakdown.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1">
-                                4x Yearly
-                            </span>
-                            <span class="text-2xl font-extrabold text-[#0F417B]">$150</span>
-                        </div>
-                    </div>
-
-                    <!-- Service 4 -->
-                    <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-3">
-                                Historical Manifest Digitization
-                            </h3>
-                            <p class="text-sm text-slate-500 leading-relaxed">
-                                Manifest Digitization & 2-year compliance audit archive (up to 24 records).
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1">
-                                One-Time Setup
-                            </span>
-                            <span class="text-2xl font-extrabold text-[#0F417B]">$300</span>
-                        </div>
-                    </div>
-
-                    <!-- Service 5 -->
-                    <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-3">
-                                Off-Schedule / Ad-Hoc Emergency Cleanout
-                            </h3>
-                            <p class="text-sm text-slate-500 leading-relaxed">
-                                Emergency grease trap servicing.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1">
-                                As Requested
-                            </span>
-                            <span class="text-2xl font-extrabold text-[#0F417B]">$450</span>
-                        </div>
-                    </div>
-
-                    <!-- Service 6 -->
-                    <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-3">
-                                Additional Grease Trap
-                            </h3>
-                            <p class="text-sm text-slate-500 leading-relaxed">
-                                Any additional grease interceptor for the same location.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1">
-                                Must be booked during main cleaning
-                            </span>
-                            <span class="text-2xl font-extrabold text-[#0F417B]">$150</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Footnote line -->
-                <div class="mt-8 text-slate-500 text-xs italic">
-                    *OR triggered automatically whenever total FOG/solids accumulation reaches or exceeds the mandatory 25% threshold (Calgary Wastewater Bylaw 14M2012).
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Contact Section -->
-        <section id="contact" class="py-20 bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
-                    <span class="text-black font-bold uppercase tracking-wider text-xs sm:text-sm">Get In Touch</span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Contact Us & Schedule Visit</h2>
-                    <div class="w-16 h-1 bg-[#0F417B] mx-auto"></div>
-                </div>
-
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid lg:grid-cols-12 gap-12 items-center">
-                    
-                    <!-- Contact Cards -->
-                    <div class="lg:col-span-5 space-y-6">
-                        <div class="bg-white p-6 border border-slate-200 shadow-sm flex items-center gap-5">
-                            <div class="w-14 h-14 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center text-2xl shrink-0">
+
+                    <!-- Left Column: Copy, CTAs, Trust Strip -->
+                    <div class="lg:col-span-7 space-y-6 text-left">
+                        <div class="text-xs font-bold uppercase tracking-widest text-[#0F417B]">
+                            RESTAURANT GREASE TRAP CLEANING IN CALGARY, ALBERTA
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#061c36] leading-[1.08]">
+                            Grease trap cleaning in Calgary. $100, done within 48 hours.
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed font-normal">
+                            We clean before your prep crew arrives or after you close, so your kitchen never loses a minute.
+                        </p>
+
+                        <ul class="space-y-2.5 text-sm sm:text-base text-slate-800 font-medium">
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#4F6F52] mt-1"></i><span>Full pump-out, cleaning and hauling</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#4F6F52] mt-1"></i><span>Inspection, photos and online records included</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#4F6F52] mt-1"></i><span>No contract, no hidden fees</span></li>
+                        </ul>
+
+                        <div class="space-y-2.5">
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                                <a href="#contact" data-segment="independent" style="background-color: #4F6F52;" class="hover:opacity-90 text-white font-bold px-7 py-3.5 shadow-md transition-all text-center text-sm">
+                                    Request a cleaning
+                                </a>
+                                <a href="tel:+15873300977" class="bg-white hover:bg-slate-50 border border-[#061c36] text-[#061c36] font-semibold px-7 py-3.5 transition-all text-center text-sm inline-flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-phone text-xs text-[#0F417B]"></i>
+                                    <span>Or call (587) 330-0977</span>
+                                </a>
+                            </div>
+                            <p class="text-xs text-slate-600">No contract. We'll reply within 24 hours.</p>
+                        </div>
+
+                        <a href="#multi-location" data-segment="multi" class="inline-block text-sm text-slate-600 hover:text-[#0F417B] underline underline-offset-2">
+                            Managing multiple locations or a chain? See scheduled service &rarr;
+                        </a>
+
+                        <!-- Trust Strip: credentials -->
+                        <div class="pt-4 space-y-2 border-t border-slate-200">
+                            <p class="text-sm text-slate-800 font-semibold">Founded by a former City of Calgary employee</p>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-700 font-medium">
+                                <span>Insured</span>
+                                <span class="text-slate-400">&middot;</span>
+                                <span>WCB covered</span>
+                                <span class="text-slate-400">&middot;</span>
+                                <span>City licensed</span>
+                                <span class="text-slate-400">&middot;</span>
+                                <span>Local Calgary operator</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Sample 'Service record' Card -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white text-slate-900 p-6 sm:p-8 shadow-xl border border-slate-200 max-w-md mx-auto lg:ml-auto">
+                            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                                <div>
+                                    <h2 class="text-lg font-bold text-[#061c36]">Service report</h2>
+                                    <p class="text-xs text-slate-500">Records for health and bylaw inspections</p>
+                                </div>
+                                <span style="background-color: rgba(139, 163, 141, 0.22); color: #061c36;" class="text-[11px] font-bold px-2.5 py-1 border border-[#8BA38D]/50">
+                                    Sample Record
+                                </span>
+                            </div>
+
+                            <!-- 3 Photo Boxes: Before, Cleaned, Logged on site -->
+                            <div class="grid grid-cols-3 gap-2.5 my-5">
+                                <div class="aspect-square bg-slate-100 border border-slate-200 overflow-hidden relative flex flex-col items-center justify-center text-center p-2">
+                                    <img src="images/dirty-trap.jpg"
+                                         alt="Grease trap before cleaning"
+                                         class="absolute inset-0 w-full h-full object-cover"
+                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80';">
+                                    <span class="relative z-10 bg-[#061c36]/85 text-white text-[10px] font-semibold px-2 py-0.5">Before</span>
+                                </div>
+
+                                <div class="aspect-square bg-slate-100 border border-slate-200 overflow-hidden relative flex flex-col items-center justify-center text-center p-2">
+                                    <img src="images/clean-trap.jpg"
+                                         alt="Grease trap after pump-out and cleaning"
+                                         class="absolute inset-0 w-full h-full object-cover"
+                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=80';">
+                                    <span class="relative z-10 bg-[#061c36]/85 text-white text-[10px] font-semibold px-2 py-0.5">Cleaned</span>
+                                </div>
+
+                                <div class="aspect-square bg-slate-100 border border-slate-200 overflow-hidden relative flex flex-col items-center justify-center text-center p-2">
+                                    <img src="images/inspection.jpg"
+                                         alt="Technician logging the service record on a tablet"
+                                         class="absolute inset-0 w-full h-full object-cover"
+                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80';">
+                                    <span class="relative z-10 bg-[#061c36]/85 text-white text-[10px] font-semibold px-2 py-0.5">Logged on site</span>
+                                </div>
+                            </div>
+
+                            <!-- Sample report details -->
+                            <dl class="divide-y divide-slate-200 text-sm border-b border-slate-200">
+                                <div class="py-2.5 flex items-center justify-between gap-4"><dt class="text-slate-500">Service date</dt><dd class="font-semibold text-[#061c36]">Nov 12, 6:15 AM</dd></div>
+                                <div class="py-2.5 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-4"><dt class="text-slate-500">FOG level at arrival</dt><dd class="font-semibold text-[#061c36]">22% &middot; City limit 25%</dd></div>
+                                    <div class="h-2 w-full bg-slate-200" role="img" aria-label="Sample FOG level: 22 percent of a 25 percent limit"><div class="h-2" style="width:88%; background-color:#D08C2D;"></div></div>
+                                </div>
+                                <div class="py-2.5 flex items-center justify-between gap-4"><dt class="text-slate-500 shrink-0">Inspected</dt><dd class="font-semibold text-[#061c36] inline-flex items-center justify-end gap-1.5 text-right"><i class="fa-solid fa-check text-[#4F6F52] text-xs"></i>Baffles, lid seal, piping: OK</dd></div>
+                            </dl>
+
+                            <!-- Technician sign-off -->
+                            <div class="pt-4">
+                                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Technician sign-off</div>
+                                <div class="h-14 pt-2 border-b border-slate-300 flex items-end">
+                                    <img src="images/signature.png" alt="Sample technician signature" class="max-h-12 w-auto object-contain" onerror="this.style.display='none';">
+                                </div>
+                                <div class="pt-1.5 flex items-center justify-between text-xs text-slate-500">
+                                    <span>B. Valencia &middot; Digitally signed Nov 12, 6:42 AM</span>
+                                    <span class="font-semibold text-[#0F417B]">Logged online</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 4-Step 'You run the kitchen. We handle the grease trap.' Section -->
+        <section id="how-it-works" class="py-16 bg-slate-50 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="max-w-2xl space-y-2 mb-8">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#061c36] tracking-tight leading-tight">
+                        You run the kitchen. We handle the grease trap.
+                    </h2>
+                    <p class="text-base text-slate-600">
+                        Four steps. You do the first two. We do the rest.
+                    </p>
+                </div>
+
+                <!-- 4 compact steps -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                    <!-- Step 1 -->
+                    <div class="bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 shrink-0 bg-[#0F417B] text-white text-xs font-bold flex items-center justify-center">1</div>
+                            <h3 class="text-lg font-bold text-[#061c36]">Send your trap size</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Share your trap size, or snap a photo if you're not sure. Tell us if mornings or after close works better.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 shrink-0 bg-[#0F417B] text-white text-xs font-bold flex items-center justify-center">2</div>
+                            <h3 class="text-lg font-bold text-[#061c36]">Pick your time</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Before your prep crew arrives or after you close. We're there within 48 hours of your request.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 shrink-0 bg-[#0F417B] text-white text-xs font-bold flex items-center justify-center">3</div>
+                            <h3 class="text-lg font-bold text-[#061c36]">We clean and inspect</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">We pump, clean and haul away the waste, check the trap and leave the area clean.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div style="background-color: rgba(139, 163, 141, 0.16);" class="p-5 border border-[#8BA38D]/40 space-y-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 shrink-0 bg-[#0F417B] text-white text-xs font-bold flex items-center justify-center">4</div>
+                            <h3 class="text-lg font-bold text-[#061c36]">You get proof</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">Photos, inspection findings and an online record after every visit, ready if a health or City inspector asks.</p>
+                    </div>
+
+                </div>
+
+                <!-- Request a cleaning button -->
+                <div class="mt-8 space-y-2.5">
+                    <a href="#contact" data-segment="independent" style="background-color: #4F6F52;" class="inline-block hover:opacity-90 text-white font-bold px-7 py-3.5 shadow-sm transition-all text-sm">
+                        Request a cleaning
+                    </a>
+                    <p class="text-xs text-slate-600">No contract. $100 per cleaning.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3B. What's Included in Every Cleaning -->
+        <section id="deliverables" class="py-20 bg-white border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="max-w-2xl space-y-2 mb-12">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#061c36] tracking-tight">
+                        Grease trap cleaning in Calgary: what's included in every $100 visit
+                    </h2>
+                    <p class="text-base text-slate-600">
+                        One flat price covers the cleaning, the inspection and the records.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                    <article class="bg-slate-50 border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                        <div class="aspect-video bg-slate-200 border-b border-slate-200 overflow-hidden">
+                            <img src="images/greasetrapclosed.jpg"
+                                 alt="Restaurant grease trap after pump-out and cleaning in Calgary"
+                                 class="w-full h-full object-cover"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80';">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1">
+                            <div class="text-xs font-bold uppercase tracking-wider text-[#0F417B] mb-2">01 &middot; FLAT PRICE</div>
+                            <h3 class="text-lg font-bold text-[#061c36] mb-2">$100 flat. No add-ons.</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed lg:min-h-[5.75rem]">One price per visit. No contract, no hidden fees.</p>
+                            <ul class="mt-auto pt-5 space-y-2 text-sm text-slate-700">
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Full pump-out</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Trap cleaned</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Waste hauled and disposed</span></li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="bg-slate-50 border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                        <div class="aspect-video bg-slate-200 border-b border-slate-200 overflow-hidden">
+                            <img src="images/offpeak.jpg"
+                                 alt="CWSC technician pumping out a restaurant grease trap in a Calgary kitchen"
+                                 class="w-full h-full object-cover"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80';">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1">
+                            <div class="text-xs font-bold uppercase tracking-wider text-[#0F417B] mb-2">02 &middot; YOUR SCHEDULE</div>
+                            <h3 class="text-lg font-bold text-[#061c36] mb-2">Before prep, after close</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed lg:min-h-[5.75rem]">Serviced within 48 hours of your request, in the window you pick. Your team never touches the trap.</p>
+                            <ul class="mt-auto pt-5 space-y-2 text-sm text-slate-700">
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>48-hour service</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>You pick the window</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Work area left clean</span></li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="bg-slate-50 border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                        <div class="aspect-video bg-slate-200 border-b border-slate-200 overflow-hidden">
+                            <img src="images/reminder-text.jpg"
+                                 alt="CWSC dispatch screen in the service truck showing an incoming call"
+                                 class="w-full h-full object-cover"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80';">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1">
+                            <div class="text-xs font-bold uppercase tracking-wider text-[#0F417B] mb-2">03 &middot; NO WAITING AROUND</div>
+                            <h3 class="text-lg font-bold text-[#061c36] mb-2">Always in the loop</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed lg:min-h-[5.75rem]">A reminder before the visit and an update when we're on the way. Call and a local operator picks up.</p>
+                            <ul class="mt-auto pt-5 space-y-2 text-sm text-slate-700">
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Visit reminder</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>En-route update</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Local operator on the phone</span></li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="bg-slate-50 border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                        <div class="aspect-video bg-slate-200 border-b border-slate-200 overflow-hidden">
+                            <img src="images/tablet-hands.jpg"
+                                 alt="Technician logging a grease trap inspection record on a tablet"
+                                 class="w-full h-full object-cover"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80';">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1">
+                            <div class="text-xs font-bold uppercase tracking-wider text-[#0F417B] mb-2">04 &middot; PROOF &amp; INSPECTION</div>
+                            <h3 class="text-lg font-bold text-[#061c36] mb-2">Ready for an inspector</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed lg:min-h-[5.75rem]">We inspect the baffles, lid seal and piping every visit and photograph anything we find.</p>
+                            <ul class="mt-auto pt-5 space-y-2 text-sm text-slate-700">
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Hardware and habits check</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Written findings, photos</span></li>
+                                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#4F6F52] mt-1 text-xs"></i><span>Dated record, 2-year archive</span></li>
+                            </ul>
+                        </div>
+                    </article>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. Pricing Section ('Fair, upfront pricing for Calgary restaurants') -->
+        <section id="pricing" class="py-20 bg-white border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="max-w-2xl space-y-2 mb-12">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#061c36] tracking-tight">
+                        Fair, upfront pricing for Calgary restaurants
+                    </h2>
+                    <p class="text-base text-slate-600">
+                        Two ways to work with us: request when you need it, or put every site on a schedule.
+                    </p>
+                </div>
+
+                <!-- Independent / on-demand track -->
+                <div class="mb-8 grid lg:grid-cols-12 gap-6 items-center bg-slate-50 border border-slate-200 p-7 sm:p-9">
+                    <div class="lg:col-span-4">
+                        <div class="text-xs font-bold uppercase tracking-widest text-[#0F417B]">Independent restaurants &middot; on demand</div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-5xl font-extrabold text-[#061c36]">$100</span>
+                            <span class="text-base font-medium text-slate-600">per cleaning</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-2">Traps under 200L. No contract.</p>
+                    </div>
+                    <ul class="lg:col-span-5 space-y-3 text-sm text-slate-700">
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#0F417B] mt-0.5"></i><span><strong>Serviced within 48 hours</strong> of your call</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#0F417B] mt-0.5"></i><span><strong>Before your prep crew or after close</strong>, you pick the window</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#0F417B] mt-0.5"></i><span>Pumped, cleaned and hauled, with photos of the finished job</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#0F417B] mt-0.5"></i><span>Multi-point inspection and online service records, with a 2-year archive</span></li>
+                    </ul>
+                    <div class="lg:col-span-3">
+                        <a href="#contact" data-segment="independent" style="background-color: #4F6F52;" class="block w-full hover:opacity-90 text-white font-bold px-6 py-3.5 shadow-md text-center text-sm">Request a cleaning</a>
+                    </div>
+                </div>
+
+                <div id="multi-location" class="scroll-mt-24 bg-[#061c36] text-white p-8 sm:p-10 shadow-xl border border-[#0F417B] grid lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="text-xs font-bold uppercase tracking-widest text-[#8BA38D]">Multi-location &amp; scheduled service</div>
+                        <h3 class="text-2xl sm:text-3xl text-white leading-tight">Custom quote for chains, franchises and property managers</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Pricing depends on your sites, trap sizes and schedule, so we quote each account individually. Tell us what you manage and we'll reply with a plan.
+                        </p>
+                        <ul class="space-y-3 text-sm text-slate-100 pt-2">
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#8BA38D] mt-0.5"></i><span>One schedule across every location</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#8BA38D] mt-0.5"></i><span>Consolidated invoicing</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#8BA38D] mt-0.5"></i><span>Bylaw 14M2012 service records kept per site</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#8BA38D] mt-0.5"></i><span>Proof of insurance and WCB coverage</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-[#8BA38D] mt-0.5"></i><span>Larger interceptors (200L+) quoted individually</span></li>
+                        </ul>
+                    </div>
+                    <div class="lg:col-span-5 space-y-3">
+                        <a href="#contact" data-segment="multi" style="background-color: #4F6F52;" class="block w-full hover:opacity-90 text-white font-bold px-6 py-3.5 shadow-lg text-center text-sm">Request a multi-location quote</a>
+                        <a href="tel:+15873300977" class="block w-full border border-white/40 hover:bg-white/10 text-white font-semibold px-6 py-3.5 text-center text-sm">
+                            <i class="fa-solid fa-phone text-xs mr-2"></i>Call (587) 330-0977
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Clean Stacked 'Grease trap cleaning FAQ for Calgary kitchens' Section -->
+        <section id="faq" class="py-20 bg-white border-b border-slate-200">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="mb-12">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#061c36] tracking-tight">
+                        Grease trap cleaning FAQ for Calgary kitchens
+                    </h2>
+                </div>
+
+                <div class="divide-y divide-slate-200 border-t border-b border-slate-200">
+
+                    <!-- FAQ 1 -->
+                    <div class="py-6 space-y-2">
+                        <h3 class="text-lg font-bold text-[#061c36]">
+                            How much does grease trap cleaning cost in Calgary?
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            For independent restaurants, grease trap cleaning with CWSC is $100 per cleaning for traps under 200L. It includes pumping, cleaning, waste disposal, a multi-point inspection, photos of the finished job, and online service records. Multi-location accounts, scheduled service and larger interceptors (200L+) are quoted individually: contact us and we'll reply within 24 hours.
+                        </p>
+                    </div>
+
+                    <!-- FAQ: On-demand -->
+                    <div class="py-6 space-y-2">
+                        <h3 class="text-lg font-bold text-[#061c36]">
+                            How fast can you clean my grease trap?
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Independent restaurants are serviced within 48 hours of calling. You choose the window: before your prep crew arrives or after you close, so service in your kitchen isn't interrupted.
+                        </p>
+                    </div>
+
+                    <!-- FAQ 2 -->
+                    <div class="py-6 space-y-2">
+                        <h3 class="text-lg font-bold text-[#061c36]">
+                            Is there a contract?
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            No. Independent cleanings are booked when you need them, with nothing to sign. Scheduled service for multi-location accounts is set up in your custom quote.
+                        </p>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="py-6 space-y-2">
+                        <h3 class="text-lg font-bold text-[#061c36]">
+                            Will you show up when you say?
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Yes. You get a confirmation reminder ahead of every scheduled visit and a direct update when we're en route. If traffic or winter road conditions ever shift a window, we let you know directly right away.
+                        </p>
+                    </div>
+
+                    <!-- FAQ 4 -->
+                    <div class="py-6 space-y-2">
+                        <h3 class="text-lg font-bold text-[#061c36]">
+                            What does a visit look like?
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            We pump and clean the trap using clean extraction, haul away the waste, wipe down the surrounding work area, and log photos of the finished job online so your records stay current.
+                        </p>
+                    </div>
+
+                    <!-- FAQ 5 -->
+                    <div class="py-6 space-y-2">
+                        <h3 class="text-lg font-bold text-[#061c36]">
+                            How often does my grease trap need cleaning, and what are the Bylaw 14M2012 penalties?
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Under City of Calgary Wastewater Bylaw 14M2012, grease interceptors must be serviced at least every 4 weeks—or more often if combined fats, oils, grease and solids reach 25% of capacity—and service records must be kept for 2 years. City of Calgary guidance lists fines of $500 to $1,500 for failing to properly monitor, operate, maintain, and clean a grease interceptor, $100 to $500 for failing to keep or submit maintenance records, and $1,000 for using prohibited additives (such as enzymes, bacteria, emulsifiers, solvents, or hot water) to pass grease through an interceptor.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 7. Contact & Interactive Quote Request Section -->
+        <section id="contact" class="py-20 bg-slate-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+                    <span class="text-[#0F417B] font-bold uppercase tracking-wider text-xs">Get In Touch</span>
+                    <h2 id="contact-heading" class="text-3xl sm:text-4xl font-extrabold text-[#061c36]">Request a Cleaning</h2>
+                    <p class="text-sm text-slate-600">
+                        Share your kitchen details to confirm your trap size, off-peak window, and flat rate—we reply within 24 hours, or call directly.
+                    </p>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-10 items-start max-w-6xl mx-auto">
+
+                    <!-- Left Column: Direct Contact Cards & Calendar Booking (5 Cols) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-white p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center text-xl shrink-0">
                                 <i class="fa-solid fa-phone"></i>
                             </div>
                             <div>
                                 <div class="text-xs font-semibold text-slate-400 uppercase">Phone</div>
-                                <a href="tel:+15873300977" class="text-lg sm:text-xl font-bold text-slate-900 hover:text-[#0F417B] transition-colors">
+                                <a href="tel:+15873300977" class="text-lg font-bold text-[#061c36] hover:text-[#0F417B] transition-colors">
                                     +1 (587) 330-0977
                                 </a>
                             </div>
                         </div>
 
-                        <div class="bg-white p-6 border border-slate-200 shadow-sm flex items-center gap-5">
-                            <div class="w-14 h-14 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center text-2xl shrink-0">
-                                <i class="fa-solid fa-envelope"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-semibold text-slate-400 uppercase">Email</div>
-                                <a href="mailto:calgarywastewater@gmail.com" class="text-lg sm:text-xl font-bold text-slate-900 hover:text-[#0F417B] transition-colors break-all">
-                                    calgarywastewater@gmail.com
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="bg-white p-6 border border-slate-200 shadow-sm flex items-center gap-5">
-                            <div class="w-14 h-14 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center text-2xl shrink-0">
+                        <div class="bg-white p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center text-xl shrink-0">
                                 <i class="fa-solid fa-location-dot"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-semibold text-slate-400 uppercase">Location</div>
-                                <div class="text-lg font-bold text-slate-900">
-                                    Calgary, Alberta
+                                <div class="text-xs font-semibold text-slate-400 uppercase">Service Area</div>
+                                <div class="text-base font-bold text-[#061c36]">
+                                    Calgary, Airdrie, Cochrane &amp; Okotoks
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Scheduling Button Card -->
-                    <div class="lg:col-span-7 bg-white p-8 sm:p-12 border border-slate-200 shadow-xl text-center space-y-6">
-                        <div class="w-16 h-16 bg-[#0F417B]/10 text-[#0F417B] flex items-center justify-center text-3xl mx-auto shadow-sm">
-                            <i class="fa-regular fa-calendar-check"></i>
-                        </div>
-                        <div class="space-y-2">
-                            <h3 class="text-2xl font-bold text-slate-900">Ready to Book Your Service?</h3>
-                            <p class="text-slate-600 text-sm max-w-md mx-auto">
-                                Click below to pick a date and time that works best for your commercial kitchen inspection and cleanout.
+                    <!-- Right Column: Interactive Quote Request Form (7 Cols) -->
+                    <div class="lg:col-span-7 bg-white p-7 sm:p-10 border border-slate-200 shadow-lg">
+                        <div class="mb-6 pb-4 border-b border-slate-200">
+                            <h3 id="form-title" class="text-2xl font-bold text-[#061c36]">Cleaning Request Form</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                Tell us your trap size, schedule preference, and location to confirm your flat rate. We reply within 24 hours.
                             </p>
                         </div>
-                        <div class="pt-2">
-                            <a href="https://calendar.app.google/nWEwckSLLNXLXW5h6" target="_blank" rel="noopener noreferrer" style="background-color: #8BA38D;" class="inline-flex items-center justify-center gap-3 w-full sm:w-auto hover:opacity-90 text-white font-bold py-4 px-8 shadow-lg transition-all text-sm uppercase tracking-wider">
-                                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                                <span>Schedule Visit</span>
-                            </a>
+
+                        <!-- Confirmation Banner (Hidden until submitted) -->
+                        <div id="quote-confirmation" class="hidden mb-6 p-4 border border-[#8BA38D] bg-[#8BA38D]/15 text-[#061c36] text-sm space-y-1" role="status" aria-live="polite">
+                            <div class="font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-[#0F417B]"></i>
+                                <span id="quote-confirmation-title">Cleaning request received</span>
+                            </div>
+                            <p id="quote-confirmation-detail" class="text-xs text-slate-700 leading-relaxed">
+                                Thank you—we have prepared your summary below and will follow up within 24 hours. For urgent requests, call (587) 330-0977.
+                            </p>
                         </div>
+
+                        <form id="quote-request-form" action="https://formsubmit.co/calgarywastewater@gmail.com" method="POST" class="space-y-4" novalidate>
+                            <!-- FormSubmit Config -->
+                            <input type="hidden" name="_subject" value="New CWSC Website Request">
+                            <input type="hidden" name="_template" value="table">
+                            <input type="hidden" name="_captcha" value="false">
+                            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+                            <div>
+                                <label for="quote-segment" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                    I am an... <span class="text-[#0F417B]">*</span>
+                                </label>
+                                <select id="quote-segment" name="customerType" class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                                    <option value="independent">Independent restaurant (one location)</option>
+                                    <option value="multi">Multi-location / chain / property manager</option>
+                                </select>
+                                <p id="quote-segment-hint" class="text-xs text-slate-500 mt-1.5">Serviced within 48 hours, before prep or after close.</p>
+                            </div>
+
+                            <div>
+                                <label for="quote-name" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                    Name <span class="text-[#0F417B]">*</span>
+                                </label>
+                                <input type="text"
+                                       id="quote-name"
+                                       name="name"
+                                       required
+                                       placeholder="Full name"
+                                       class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                            </div>
+
+                            <div>
+                                <label for="quote-company" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                    Company <span class="text-[#0F417B]">*</span>
+                                </label>
+                                <input type="text"
+                                       id="quote-company"
+                                       name="company"
+                                       required
+                                       placeholder="Business name"
+                                       class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="quote-email" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                        Email <span class="text-[#0F417B]">*</span>
+                                    </label>
+                                    <input type="email"
+                                           id="quote-email"
+                                           name="email"
+                                           required
+                                           placeholder="you@example.com"
+                                           class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                                </div>
+
+                                <div>
+                                    <label for="quote-phone" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                        Phone <span class="text-[#0F417B]">*</span>
+                                    </label>
+                                    <input type="tel"
+                                           id="quote-phone"
+                                           name="phone"
+                                           required
+                                           placeholder="403-555-0123"
+                                           class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="quote-service" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                    Service needed <span class="text-[#0F417B]">*</span>
+                                </label>
+                                <input type="text"
+                                       id="quote-service"
+                                       name="serviceNeeded"
+                                       required
+                                       placeholder="Grease trap cleaning, installation, emergency, etc."
+                                       class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                            </div>
+
+                            <div>
+                                <label for="quote-location" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                    Location <span class="text-[#0F417B]">*</span>
+                                </label>
+                                <input type="text"
+                                       id="quote-location"
+                                       name="location"
+                                       required
+                                       placeholder="Address or area (e.g., Seton, Beacon Hill)"
+                                       class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                            </div>
+
+                            <div>
+                                <label for="quote-notes" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                    Notes
+                                </label>
+                                <textarea id="quote-notes"
+                                          name="notes"
+                                          rows="4"
+                                          placeholder="Trap size, schedule, any issues or deadlines"
+                                          class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all"></textarea>
+                            </div>
+
+                            <div id="quote-form-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-md px-3.5 py-2.5">
+                                Please fill in your Name, Company, a valid Email, Phone, Service needed, and Location.
+                            </div>
+
+                            <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <p class="text-xs text-slate-600 leading-snug">
+                                    No obligation, no contract. We'll reply within 24 hours.
+                                </p>
+                                <button id="quote-submit-btn" type="submit" style="background-color: #4F6F52;" class="hover:opacity-90 text-white font-bold px-7 py-3.5 shadow-md transition-all text-sm cursor-pointer shrink-0">
+                                    Request a cleaning
+                                </button>
+                            </div>
+                        </form>
                     </div>
 
                 </div>
@@ -425,65 +746,66 @@
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-400 pt-16 pb-12 border-t border-slate-800">
+    <!-- 8. Dark Navy Footer (#061c36) -->
+    <footer class="bg-[#061c36] text-slate-400 pt-16 pb-12 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
-                
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+
                 <!-- Col 1: Brand -->
                 <div class="space-y-4">
-                    <a href="#">
-                        <img src="images/Logo-2.png" 
-                             alt="CWSC Calgary Wastewater Service & Compliance Logo" 
-                             class="h-20 w-auto object-contain brightness-0 invert"
-                             onerror="this.src='images/Logo-2.png'">
+                    <a href="#" class="inline-flex items-center gap-2.5">
+                        <img src="images/Logo-2.png"
+                             alt="CWSC Calgary Wastewater Service & Compliance Logo"
+                             class="h-14 w-auto object-contain brightness-0 invert"
+                             onerror="this.classList.add('hidden'); document.getElementById('footer-logo-fallback').classList.remove('hidden');">
+                        <span id="footer-logo-fallback" class="hidden inline-flex items-center gap-2.5">
+                            <span class="w-10 h-10 bg-[#0F417B] border border-white/20 text-white flex items-center justify-center font-heading font-bold text-sm tracking-wider">CWSC</span>
+                            <span class="font-heading font-bold text-white text-sm tracking-tight">CWSC</span>
+                        </span>
                     </a>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        Calgary Wastewater Service & Compliance. Complete grease trap cleaning, compliance management, and digital manifest archiving.
+                        Calgary Wastewater Service &amp; Compliance. Restaurant grease trap cleaning from $100, 48-hour service, photo-documented, with Bylaw 14M2012 digital compliance records.
                     </p>
                 </div>
 
                 <!-- Col 2: Navigation Links -->
                 <div>
-                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">About</h4>
-                    <div class="w-10 h-0.5 bg-[#0F417B] mb-4"></div>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">Navigation</h4>
+                    <div class="w-10 h-0.5 bg-[#8BA38D] mb-4"></div>
                     <ul class="space-y-2.5 text-xs">
-                        <li><a href="#about" class="hover:text-white transition-colors">What We Do</a></li>
-                        <li><a href="#services" class="hover:text-white transition-colors">Contact Us</a></li>
-                        <li><a href="#contact" class="hover:text-white transition-colors">Schedule Visit</a></li>
+                        <li><a href="#how-it-works" class="hover:text-white transition-colors">How it works</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+                        <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Services List -->
                 <div>
                     <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">Services</h4>
-                    <div class="w-10 h-0.5 bg-[#0F417B] mb-4"></div>
+                    <div class="w-10 h-0.5 bg-[#8BA38D] mb-4"></div>
                     <ul class="space-y-2.5 text-xs">
-                        <li><a href="#services" class="hover:text-white transition-colors">Grease Trap & Compliance</a></li>
-                        <li><a href="#services" class="hover:text-white transition-colors">Digital Compliance Portal</a></li>
-                        <li><a href="#services" class="hover:text-white transition-colors">Alignment/HydroJetting</a></li>
-                        <li><a href="#services" class="hover:text-white transition-colors">Historical Digitization</a></li>
-                        <li><a href="#services" class="hover:text-white transition-colors">Emergency Cleanout</a></li>
-                        <li><a href="#services" class="hover:text-white transition-colors">Additional Interceptor Add-on</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition-colors">Independent Cleaning ($100)</a></li>
+                        <li><a href="#multi-location" class="hover:text-white transition-colors">Multi-Location Quotes</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition-colors">Digital Compliance Portal</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 4: Contact Info -->
                 <div>
                     <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">Contact Info</h4>
-                    <div class="w-10 h-0.5 bg-[#0F417B] mb-4"></div>
+                    <div class="w-10 h-0.5 bg-[#8BA38D] mb-4"></div>
                     <ul class="space-y-3 text-xs">
                         <li class="flex items-center gap-2">
-                            <i class="fa-solid fa-phone text-[#0F417B]"></i>
-                            <span>+1 (587) 330-0977</span>
+                            <i class="fa-solid fa-phone text-[#8BA38D]"></i>
+                            <a href="tel:+15873300977" class="hover:text-white transition-colors">+1 (587) 330-0977</a>
                         </li>
                         <li class="flex items-center gap-2">
-                            <i class="fa-solid fa-envelope text-[#0F417B]"></i>
-                            <span class="break-all">calgarywastewater@gmail.com</span>
+                            <i class="fa-solid fa-envelope text-[#8BA38D]"></i>
+                            <a href="mailto:calgarywastewater@gmail.com" class="hover:text-white transition-colors break-all">calgarywastewater@gmail.com</a>
                         </li>
                         <li class="flex items-center gap-2">
-                            <i class="fa-solid fa-location-dot text-[#0F417B]"></i>
-                            <span>37 Richard Way SW, Calgary, AB</span>
+                            <i class="fa-solid fa-location-dot text-[#8BA38D]"></i>
+                            <span>Calgary, Airdrie, Cochrane &amp; Okotoks</span>
                         </li>
                     </ul>
                 </div>
@@ -492,8 +814,8 @@
 
             <!-- Bottom Footer Bar -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-                <p>&copy; 2026 CWSC Calgary Wastewater Service & Compliance. All rights reserved.</p>
-                <a href="#" class="inline-flex items-center gap-2 text-[#0F417B] hover:text-[#0F417B]/80 font-semibold transition-colors">
+                <p>&copy; 2026 CWSC Calgary Wastewater Service &amp; Compliance. All rights reserved.</p>
+                <a href="#" class="inline-flex items-center gap-2 text-[#8BA38D] hover:opacity-80 font-semibold transition-colors">
                     <span>Return to top</span>
                     <i class="fa-solid fa-arrow-up"></i>
                 </a>
@@ -501,22 +823,153 @@
         </div>
     </footer>
 
-    <!-- Interactive Script -->
+    <!-- Interactive Script for Mobile Drawer & Quote Request Form -->
     <script>
-        // Mobile Navigation Toggle
-        const mobileMenuButton = document.getElementById('mobile-menu-button');
-        const mobileMenu = document.getElementById('mobile-menu');
+        try {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
 
-        mobileMenuButton.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', () => {
+                    const isHidden = mobileMenu.classList.toggle('hidden');
+                    mobileMenuButton.setAttribute('aria-expanded', String(!isHidden));
+                });
 
-        // Close mobile menu when clicking any navigation link
-        document.querySelectorAll('#mobile-menu a').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
-        });
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        mobileMenuButton.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
+            const segSelect = document.getElementById('quote-segment');
+            const segHint = document.getElementById('quote-segment-hint');
+            const segNotes = document.getElementById('quote-notes');
+            const segText = {
+                independent: {
+                    hint: 'Serviced within 48 hours, before prep or after close.',
+                    notes: 'Trap size, best time of day (before prep / after close), any issues',
+                    heading: 'Request a Cleaning \u2014 We\'ll Reply Within 24 Hours',
+                    formTitle: 'Cleaning Request Form',
+                    button: 'Request a cleaning',
+                    confirmTitle: 'Cleaning request received',
+                    subject: 'New CWSC Cleaning Request'
+                },
+                multi: {
+                    hint: 'We will reply with a site-by-site schedule and compliance plan.',
+                    notes: 'Number of sites, trap sizes, preferred schedule, compliance records needed',
+                    heading: 'Request a Quote \u2014 We\'ll Reply Within 24 Hours',
+                    formTitle: 'Quote Request Form',
+                    button: 'Request a quote',
+                    confirmTitle: 'Quote request received',
+                    subject: 'New CWSC Quote Request'
+                }
+            };
+            const applySegment = () => {
+                if (!segSelect) return;
+                const t = segText[segSelect.value];
+                if (segHint) segHint.textContent = t.hint;
+                if (segNotes) segNotes.placeholder = t.notes;
+                const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+                setText('contact-heading', t.heading);
+                setText('form-title', t.formTitle);
+                setText('quote-submit-btn', t.button);
+                setText('quote-confirmation-title', t.confirmTitle);
+            };
+            if (segSelect) {
+                segSelect.addEventListener('change', applySegment);
+                document.querySelectorAll('a[data-segment]').forEach(a => {
+                    a.addEventListener('click', () => { segSelect.value = a.dataset.segment; applySegment(); });
+                });
+            }
+
+            const quoteForm = document.getElementById('quote-request-form');
+            const quoteError = document.getElementById('quote-form-error');
+            const quoteConfirmation = document.getElementById('quote-confirmation');
+            const quoteConfirmationDetail = document.getElementById('quote-confirmation-detail');
+            const quoteSubmitBtn = document.getElementById('quote-submit-btn');
+
+            if (quoteForm) {
+                quoteForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+
+                    const name = document.getElementById('quote-name').value.trim();
+                    const company = document.getElementById('quote-company').value.trim();
+                    const email = document.getElementById('quote-email').value.trim();
+                    const phone = document.getElementById('quote-phone').value.trim();
+                    const serviceNeeded = document.getElementById('quote-service').value.trim();
+                    const location = document.getElementById('quote-location').value.trim();
+                    const notes = document.getElementById('quote-notes').value.trim();
+
+                    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+                    if (!name || !company || !emailValid || !phone || !serviceNeeded || !location) {
+                        if (quoteError) {
+                            quoteError.textContent = 'Please fill in your Name, Company, a valid Email, Phone, Service needed, and Location.';
+                            quoteError.classList.remove('hidden');
+                        }
+                        if (quoteConfirmation) quoteConfirmation.classList.add('hidden');
+                        return;
+                    }
+
+                    if (quoteError) quoteError.classList.add('hidden');
+
+                                        if (quoteSubmitBtn) {
+                        quoteSubmitBtn.disabled = true;
+                        quoteSubmitBtn.textContent = 'Sending...';
+                    }
+
+                    try {
+                        const response = await fetch('https://formsubmit.co/ajax/calgarywastewater@gmail.com', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                _subject: `${segText[segSelect ? segSelect.value : 'independent'].subject}: ${company}`,
+                                _template: 'table',
+                                Name: name,
+                                Company: company,
+                                Email: email,
+                                Phone: phone,
+                                'Service Needed': serviceNeeded,
+                                Location: location,
+                                'Customer Type': segSelect ? segSelect.value : 'unspecified',
+                                Notes: notes || 'None'
+                            })
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Submission failed');
+                        }
+
+                        if (quoteConfirmation && quoteConfirmationDetail) {
+                            quoteConfirmationDetail.textContent =
+                                `Thanks ${name} (${company} — ${location}). We noted "${serviceNeeded}" and will reach out via ${email} or ${phone} within 24 hours.`;
+                            quoteConfirmation.classList.remove('hidden');
+                            quoteConfirmation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+
+                        quoteForm.reset();
+                        applySegment();
+                    } catch (err) {
+                        if (quoteError) {
+                            quoteError.textContent = 'Something went wrong sending your request. Please call us directly at (587) 330-0977 or email calgarywastewater@gmail.com.';
+                            quoteError.classList.remove('hidden');
+                        }
+                    } finally {
+                        if (quoteSubmitBtn) {
+                            quoteSubmitBtn.disabled = false;
+                            applySegment();
+                        }
+                    }
+                });
+            }
+        } catch (err) {
+            console.error('Page script error:', err);
+        }
     </script>
 </body>
 </html>
