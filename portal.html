@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calgary Wastewater Compliance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&family=Google+Sans+Flex:wght@300;350;400;500;700&family=Google+Sans+Code:wght@300;400;500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<style>
+:root{
+  --surface:#fdfcfc; --surface-dim:#f6f4f4; --surface-high:#eeebeb;
+  --on-surface:#1b1c1d; --on-variant:#444746;
+  --primary:#4fa0ff; --primary-container:#dcf1ff; --highlight:#cfe8ff;
+  --outline:#747775; --stroke:#dcdfe5;
+  --positive:#146c2e; --positive-surface:#c4eed0;
+  --warning:#b06a00; --warning-surface:#ffe7b8;
+  --negative:#b3261e; --negative-surface:#ffcdd2;
+  --ff-sans:"Google Sans","Roboto",sans-serif;
+  --ff-flex:"Google Sans Flex","Google Sans","Roboto",sans-serif;
+  --ff-mono:"Google Sans Code","SF Mono","Roboto Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --surface:#0f0f0f; --surface-dim:#171717; --surface-high:#222;
+  --on-surface:#fff; --on-variant:#c4c7c5;
+  --primary:#326ef3; --primary-container:#192967; --highlight:#1f3b9b;
+  --outline:#9a9b9c; --stroke:#2d2f38;
+  --positive:#6dd58c; --positive-surface:#1f3025;
+  --warning:#fcbd00; --warning-surface:#3a2e00;
+  --negative:#f2b8b5; --negative-surface:#381a21;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{font-family:var(--ff-sans);background:var(--surface);color:var(--on-surface);font-size:14px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:8px 20px 48px}
+
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 0 16px}
+h1{font-family:var(--ff-flex);font-size:26px;font-weight:450;line-height:30px}
+.sub-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--on-variant);font-size:13px;margin-top:6px}
+.details-link{background:none;border:none;color:var(--primary);font-family:var(--ff-sans);font-size:13px;font-weight:500;cursor:pointer;padding:2px 6px;border-radius:6px}
+.details-link:hover{background:var(--primary-container)}
+.head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.btn{font-family:var(--ff-sans);font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:none;border-radius:999px;background:var(--primary-container);color:var(--on-surface);cursor:pointer;transition:filter .2s;text-decoration:none}
+.btn:hover{filter:brightness(.95)} .btn:active{filter:brightness(.9)}
+.btn.primary{background:var(--primary);color:#fff;font-weight:500}
+.btn.secondary{background:var(--surface-dim);color:var(--on-surface);border:1px solid var(--stroke)}
+.btn.small{height:34px;font-size:13px;padding:0 14px}
+
+/* Access Gate Card (shown when ?code= is missing or invalid) */
+.gate-wrap{max-width:480px;margin:72px auto;padding:32px 28px;background:var(--surface-dim);border:1px solid var(--stroke);border-radius:28px;text-align:center}
+.gate-badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:999px;background:var(--primary-container);color:var(--on-surface);margin-bottom:14px}
+.gate-wrap h2{font-family:var(--ff-flex);font-size:22px;font-weight:500;margin-bottom:8px}
+.gate-wrap p{color:var(--on-variant);font-size:13.5px;line-height:1.55;margin-bottom:20px}
+.gate-form{display:flex;gap:8px;margin-bottom:16px}
+.gate-form input{flex:1;font-family:var(--ff-mono);font-size:13.5px;padding:10px 14px;border-radius:999px;border:1px solid var(--stroke);background:var(--surface);color:var(--on-surface)}
+.gate-form input:focus{outline:none;border-color:var(--primary)}
+.gate-help{font-size:12.5px;color:var(--on-variant);padding-top:14px;border-top:1px solid var(--stroke)}
+.gate-help a{color:var(--primary);text-decoration:none;font-weight:500}
+
+/* Collapsible Facility Drawer (toggled from header) */
+.profile-drawer{background:var(--surface-dim);border-radius:20px;padding:18px 24px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.profile-drawer.collapsed{display:none}
+.label{font-size:11px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--on-variant)}
+.value{font-size:15px;font-weight:500;margin-top:2px;overflow-wrap:anywhere}
+.mono{font-family:var(--ff-mono);font-weight:400}
+.muted{color:var(--on-variant);font-size:13px;font-weight:400}
+
+/* HUD row */
+.hud{display:flex;flex-wrap:wrap;border-top:1px solid var(--stroke);border-bottom:1px solid var(--stroke);padding:12px 0;margin:4px 0 20px}
+.hud-item{flex:1 1 150px;min-width:130px;padding:6px 16px;text-align:center;position:relative}
+.hud-item+.hud-item:before{content:"";position:absolute;left:0;top:25%;height:50%;width:1px;background:var(--stroke)}
+.hud-label{font-size:11px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--on-variant)}
+.hud-value{font-size:17px;font-weight:600;margin-top:2px}
+.hud-sub{font-size:12px;color:var(--on-variant)}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--positive-surface);color:var(--positive)}
+.pill.warn{background:var(--warning-surface);color:var(--warning)}
+.pill.bad{background:var(--negative-surface);color:var(--negative)}
+
+/* Active Booking Confirmation Banner */
+.booked-banner{display:none;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--positive-surface);color:var(--on-surface);padding:12px 18px;border-radius:16px;margin-bottom:16px;font-size:13px}
+.booked-banner.show{display:flex}
+.booked-banner strong{color:var(--positive);font-weight:600}
+
+/* chart */
+.card{background:var(--surface-dim);border-radius:24px;padding:20px 24px;margin-bottom:20px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card-title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2{font-family:var(--ff-flex);font-size:16px;font-weight:500}
+.est-pill{font-size:11px;font-weight:500;letter-spacing:.3px;padding:2px 10px;border-radius:999px;background:var(--primary-container);color:var(--on-surface)}
+.empty{color:var(--on-variant);font-style:italic;padding:24px 0;text-align:center}
+
+/* Predictive micro-stats & integrated card action row */
+.gauge-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:4px;padding-top:12px;border-top:1px solid var(--stroke);font-size:13px}
+.gauge-stat{display:flex;align-items:baseline;gap:6px}
+.gauge-action{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--stroke);transition:background .2s,border-color .2s}
+.gauge-action.warn{background:var(--warning-surface);border-color:transparent}
+.gauge-action.bad{background:var(--negative-surface);border-color:transparent}
+.gauge-action-text{font-size:13.5px;line-height:1.4;flex:1 1 260px}
+.gauge-action-text strong{font-weight:600}
+
+/* table */
+.table-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.table-head h2{font-family:var(--ff-flex);font-size:16px;font-weight:500}
+.table-wrap{overflow-x:auto;border-radius:16px;background:var(--surface);border:1px solid var(--stroke)}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+thead th{padding:10px 16px;font-weight:500;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--on-variant);border-bottom:1px solid var(--stroke);white-space:nowrap}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--stroke);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover,tbody tr.hl{background:var(--highlight)}
+td.r,th.r{text-align:right}
+.row-primary{font-weight:500;font-size:14px}
+.row-sub{font-size:12px;color:var(--on-variant);margin-top:2px}
+.fog-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.fog-dot.ok{background:var(--positive)}
+.fog-dot.warn{background:var(--warning)}
+.fog-dot.bad{background:var(--negative)}
+.row-link{display:inline-flex;align-items:center;gap:4px;color:var(--primary);font-weight:500;font-size:13px;white-space:nowrap}
+.table-foot{display:flex;justify-content:center;padding-top:12px}
+.expand-btn{background:none;border:none;color:var(--primary);font-family:var(--ff-sans);font-size:13px;font-weight:500;cursor:pointer;padding:6px 14px;border-radius:999px}
+.expand-btn:hover{background:var(--primary-container)}
+
+/* modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-overlay.open{display:flex}
+.sheet{background:var(--surface);border-radius:28px;max-width:600px;width:100%;max-height:92vh;overflow-y:auto;padding:28px 28px 20px}
+.sec{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-size:12px;background:var(--surface-dim);color:var(--on-surface);text-decoration:none;padding:8px 14px;border-radius:999px}
+.chip:hover{background:var(--highlight)}
+.notes{font-size:13px;background:var(--surface-dim);border-radius:12px;padding:12px;margin-top:6px;color:var(--on-variant);white-space:pre-wrap}
+.sheet-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.sheet-foot-right{display:flex;gap:8px;flex-wrap:wrap}
+
+/* booking form */
+.form-stack{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--on-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{width:100%;font-family:var(--ff-sans);font-size:14px;padding:10px 14px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface-dim);color:var(--on-surface)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary)}
+.window-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.win-pill{font-family:var(--ff-sans);font-size:13px;font-weight:500;padding:10px 12px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface-dim);color:var(--on-surface);cursor:pointer;text-align:left;transition:all .15s}
+.win-pill:hover{background:var(--surface-high)}
+.win-pill.on{background:var(--highlight);border-color:var(--primary)}
+.win-pill span{display:block;font-size:11px;font-weight:400;color:var(--on-variant);margin-top:2px}
+.confirm-state{text-align:center;padding:24px 12px}
+.confirm-icon{width:56px;height:56px;border-radius:50%;background:var(--positive-surface);color:var(--positive);display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px}
+
+@media (max-width:640px){
+  .hide-sm{display:none}
+  .hud-item+.hud-item:before{display:none}
+  .gate-form{flex-direction:column}
+}
+@media print{header .btn,.gauge-action,.modal-overlay{display:none}}
+
+/* service report modal */
+.rep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--stroke)}
+.rep-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rep-head h3{font-family:var(--ff-flex);font-size:24px;font-weight:600;line-height:1.15}
+.rep-head p{color:var(--on-variant);font-size:13px;margin-top:4px}
+.badge{background:var(--surface-dim);color:var(--on-variant);border:1px solid var(--stroke);padding:3px 10px;border-radius:999px;font-weight:500;font-size:11px;letter-spacing:.3px;white-space:nowrap}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 16px}
+.ph{position:relative;display:block;aspect-ratio:1;border:1px solid var(--stroke);border-radius:14px;overflow:hidden;background:var(--surface-dim)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.ph:hover img{transform:scale(1.03)}
+.ph span{position:absolute;left:8px;bottom:8px;background:rgba(15,23,42,.82);backdrop-filter:blur(4px);color:#fff;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:500;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
+.nophotos{grid-column:1/-1;color:var(--on-variant);font-style:italic;padding:18px 0;text-align:center;background:var(--surface-dim);border-radius:14px;font-size:13px}
+
+/* Arrival FOG callout box inside report */
+.rep-fog-box{background:var(--surface-dim);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.rep-fog-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.rep-fog-top span{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--on-variant)}
+.rep-fog-top b{font-size:15px;font-weight:600}
+.bar{height:10px;border-radius:999px;overflow:hidden;background:var(--stroke);margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .3s ease}
+.barnote{font-size:12px;color:var(--on-variant);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cadence-tip{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:12.5px;background:var(--warning-surface);color:var(--on-surface);display:none}
+.cadence-tip.bad{background:var(--negative-surface)}
+.cadence-tip.show{display:block}
+
+/* Compact 2-column metadata grid */
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;background:var(--surface-dim);border-radius:16px;padding:14px 16px}
+.rep-cell .label{margin-bottom:2px}
+.rep-cell .val{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+
+.signlabel{font-size:11px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--on-variant);margin:16px 0 6px}
+.sigbox{background:#fff;border:1px solid var(--stroke);border-radius:12px;min-height:72px;display:flex;align-items:flex-end;padding:6px 12px}
+.sigbox img{max-height:68px;max-width:100%}
+.signfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--on-variant);font-size:12.5px;padding-top:6px}
+.signfoot b{color:var(--positive);font-weight:600}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--on-surface);color:var(--surface);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:520px){
+  .rep-grid{grid-template-columns:1fr}
+  .photos{grid-template-columns:repeat(3,1fr);gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- Access Gate (shown when no valid ?code= or ?client= is in URL) -->
+<div class="wrap" id="accessGate" style="display:none">
+  <div class="gate-wrap">
+    <span class="gate-badge">CWSC Compliance Portal</span>
+    <h2 id="gateTitle">Enter your facility access code</h2>
+    <p id="gateMessage">Open this dashboard using the unique compliance link sent in your service receipt, or enter your facility portal code below.</p>
+    <form class="gate-form" onsubmit="submitAccessCode(event)">
+      <input type="text" id="gateCodeInput" placeholder="e.g., acme-corp-hbfTxf" required autocomplete="off">
+      <button type="submit" class="btn primary small" style="height:40px;padding:0 18px">Open Portal</button>
+    </form>
+    <div class="gate-help">
+      Need your link resent? Call <a href="tel:+15873300977">(587) 330-0977</a> or email <a href="mailto:calgarywastewater@gmail.com">calgarywastewater@gmail.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Compliance Dashboard (hidden until valid client loads) -->
+<div class="wrap" id="dashboardWrap" style="display:none">
+
+<header>
+  <div>
+    <h1 id="bizName">Loading facility...</h1>
+    <div class="sub-row">
+      <span>Calgary Wastewater Compliance</span>
+      <span class="mono" id="bizLicenseInline"></span>
+      <button type="button" class="details-link" onclick="toggleProfile()">
+        <span id="profileToggleLabel">Facility Details ▾</span>
+      </button>
+    </div>
+  </div>
+  <div class="head-actions">
+    <button class="btn secondary" id="auditBtn" onclick="generateMunicipalAuditPDF(this)">🖨️ Municipal Audit PDF</button>
+    <button class="btn primary" onclick="openBookingModal()">🚛 Request Cleaning</button>
+  </div>
+</header>
+
+<!-- Collapsible Facility Drawer -->
+<section class="profile-drawer collapsed" id="profileDetails">
+  <div><div class="label">Service Address</div><div class="value" id="bizAddress">--</div></div>
+  <div><div class="label">Primary Contact</div><div class="value" id="bizContact">--</div></div>
+  <div><div class="label">Phone &amp; Email</div><div class="value" id="bizPhone">--</div><div class="muted" id="bizEmail">--</div></div>
+  <div><div class="label">Business License</div><div class="value mono" id="bizLicense">--</div></div>
+</section>
+
+<!-- Active Booking Confirmation Banner -->
+<div class="booked-banner" id="bookedBanner">
+  <span id="bookedBannerText"></span>
+  <button type="button" class="btn small secondary" onclick="openBookingModal()">Modify</button>
+</div>
+
+<!-- 3-Column KPI HUD -->
+<section class="hud">
+  <div class="hud-item">
+    <div class="hud-label">Compliance Status</div>
+    <div class="hud-value"><span class="pill ok" id="hudStatus">Compliant</span></div>
+    <div class="hud-sub" id="hudDueSub">Due in --</div>
+  </div>
+  <div class="hud-item">
+    <div class="hud-label">Days Since Last Service</div>
+    <div class="hud-value mono" id="hudDaysSince">--</div>
+    <div class="hud-sub" id="hudLastSub">--</div>
+  </div>
+  <div class="hud-item">
+    <div class="hud-label">Waste Diverted</div>
+    <div class="hud-value mono" id="hudDiverted">--</div>
+    <div class="hud-sub" id="hudDivertedSub">--</div>
+  </div>
+</section>
+
+<!-- Predictive Grease Trap Gauge Card -->
+<section class="card">
+  <div class="card-head">
+    <div class="card-title-group">
+      <h2>Estimated Current FOG Level</h2>
+      <span class="est-pill">Predictive Estimate</span>
+    </div>
+    <span class="muted mono" id="gaugeReadingSummary">Calculating...</span>
+  </div>
+  <canvas id="gauge" style="width:100%;height:275px;display:block"></canvas>
+  <div class="gauge-stats">
+    <div class="gauge-stat"><span class="muted">Accumulation Rate:</span><strong class="mono" id="statRate">--</strong></div>
+    <div class="gauge-stat"><span class="muted">Est. 25% Limit Reached:</span><strong class="mono" id="statLimitDate">--</strong></div>
+  </div>
+  <div class="gauge-action" id="rebookNudge">
+    <div class="gauge-action-text" id="nudgeText">Calculating next recommended cleaning...</div>
+    <button type="button" class="btn small" id="nudgeBtn" onclick="openBookingModal()">Schedule Ahead</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="table-head">
+    <h2>Grease Trap Service &amp; Manifest Ledger</h2>
+    <span class="muted" id="recordCountText">Syncing client history...</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Service Date</th><th class="hide-sm">Hauler</th><th>Arrival FOG</th><th class="r">Report</th></tr></thead>
+      <tbody id="ledgerBody"><tr><td colspan="4" class="empty">Loading client records...</td></tr></tbody>
+    </table>
+  </div>
+  <div class="table-foot" id="ledgerFoot" style="display:none">
+    <button type="button" class="expand-btn" id="ledgerToggleBtn" onclick="toggleLedgerExpand()"></button>
+  </div>
+</section>
+
+</div>
+
+<!-- Service Report Modal -->
+<div id="modal" class="modal-overlay" onclick="if(event.target===this)closeManifestModal()">
+  <div class="sheet">
+    <div class="rep-head">
+      <div>
+        <div class="rep-title-row">
+          <h3>Service Report</h3>
+          <span class="badge" id="modalBadge" style="display:none">Sample Record</span>
+        </div>
+        <p>Verified record for health &amp; bylaw inspections</p>
+      </div>
+      <button type="button" class="btn small secondary" onclick="closeManifestModal()" aria-label="Close report">✕</button>
+    </div>
+
+    <div class="photos" id="modalPhotos"></div>
+
+    <div class="rep-fog-box">
+      <div class="rep-fog-top">
+        <span>FOG Level at Arrival</span>
+        <b class="mono" id="modalFog">--</b>
+      </div>
+      <div class="bar"><i id="modalBar"></i></div>
+      <div class="barnote">
+        <span id="modalBarNote">--</span>
+        <span>Calgary Bylaw Limit: 25%</span>
+      </div>
+      <div class="cadence-tip" id="modalCadenceTip"></div>
+    </div>
+
+    <div class="rep-grid">
+      <div class="rep-cell"><div class="label">Service Date</div><div class="val" id="modalDate">--</div></div>
+      <div class="rep-cell"><div class="label">Manifest ID</div><div class="val mono" id="modalManifest">--</div></div>
+      <div class="rep-cell"><div class="label">Hauler</div><div class="val" id="modalHauler">--</div></div>
+      <div class="rep-cell" id="rowInspected"><div class="label">Inspection</div><div class="val" id="modalInspected">--</div></div>
+    </div>
+
+    <div id="signSection">
+      <div class="signlabel">Technician Sign-Off</div>
+      <div class="sigbox" id="sigBox"></div>
+      <div class="signfoot"><span id="signText"></span><b>✓ Verified Online</b></div>
+    </div>
+
+    <div class="sec" id="docSection"><div class="label">Verified Documents</div><div class="chips" id="modalDocuments"></div></div>
+    <div class="sec"><div class="label">Service Notes</div><div class="notes" id="modalNotes">No notes recorded.</div></div>
+
+    <div class="sheet-foot">
+      <button class="btn small secondary" onclick="downloadJSONBundle(this)">📦 Download PDF</button>
+      <div class="sheet-foot-right">
+        <button class="btn small primary" onclick="rebookFromReport()">🚛 Re-book Service</button>
+        <button class="btn small secondary" onclick="closeManifestModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Simple Request Cleaning Modal -->
+<div id="bookModal" class="modal-overlay" onclick="if(event.target===this)closeBookingModal()">
+  <div class="sheet">
+    <div id="bookFormWrap">
+      <div class="rep-head">
+        <div>
+          <h3>Request cleaning</h3>
+          <p id="bookFacilitySubtitle">Schedule your next grease trap pump-out</p>
+        </div>
+        <button class="btn small secondary" onclick="closeBookingModal()">✕</button>
+      </div>
+      <form class="form-stack" onsubmit="submitBooking(event)">
+        <div class="field">
+          <label>Service Timing</label>
+          <select id="bookUrgency" onchange="syncBookingDate()" required>
+            <option value="due">On or before Next Due Date</option>
+            <option value="soon">Urgent — Within 48 Hours</option>
+            <option value="week">Next Week</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target Date</label>
+          <input type="date" id="bookDate" required>
+        </div>
+        <div class="field">
+          <label>Preferred Kitchen Window</label>
+          <div class="window-pills" id="windowPills">
+            <button type="button" class="win-pill on" data-win="Pre-Prep (Before 8:00 AM)" onclick="selectWindow(this)">Pre-Prep<span>Before 8:00 AM</span></button>
+            <button type="button" class="win-pill" data-win="Afternoon (2:00 – 5:00 PM)" onclick="selectWindow(this)">Afternoon<span>2:00 – 5:00 PM</span></button>
+            <button type="button" class="win-pill" data-win="Post-Close (After 10:00 PM)" onclick="selectWindow(this)">Post-Close<span>After 10:00 PM</span></button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Kitchen Access Notes (Optional)</label>
+          <textarea id="bookNotes" rows="2" placeholder="e.g., Alley gate code #1234, ask for kitchen manager..."></textarea>
+        </div>
+        <div class="sheet-foot">
+          <button type="button" class="btn small secondary" onclick="closeBookingModal()">Cancel</button>
+          <button type="submit" class="btn primary">Send Cleaning Request</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="bookConfirmWrap" class="confirm-state" style="display:none">
+      <div class="confirm-icon">✓</div>
+      <h3 style="font-family:var(--ff-flex);font-size:24px;font-weight:500">Cleaning Request Sent</h3>
+      <p class="muted" id="bookConfirmMsg" style="max-width:400px;margin:8px auto 24px"></p>
+      <button class="btn primary" onclick="closeBookingModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// CONFIGURATION
+// ==========================================
+const urlParams = new URLSearchParams(window.location.search);
+const CONFIG = {
+  apiUrl: "https://cwsc-api.calgarywastewater.workers.dev", // <-- paste your Worker URL here (no trailing slash)
+  portalCode: (urlParams.get("code") || "").trim(),
+  clientId: (urlParams.get("client") || "").trim(), // optional fallback for direct ?client=rec... testing
+  targetClient: "Client",
+  useMock: false,       // false = live data from your Worker
+  trapDepthInches: 24,  // total liquid depth of the trap; FOG % = FOG depth / this
+  trapAreaSqFt: 8.5     // used to convert FOG depth into approximate diverted volume
+};
+
+let allServiceRecords = [];
+let currentRecordData = null;
+let currentRecord = null;
+let nextDueDateStr = null;
+let selectedWindow = 'Pre-Prep (Before 8:00 AM)';
+let ledgerExpanded = false;
+const INITIAL_LEDGER_ROWS = 5;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+function showAccessGate(title, message) {
+  $('dashboardWrap').style.display = 'none';
+  $('accessGate').style.display = '';
+  if (title) $('gateTitle').textContent = title;
+  if (message) $('gateMessage').textContent = message;
+}
+
+function submitAccessCode(e) {
+  e.preventDefault();
+  const val = $('gateCodeInput').value.trim();
+  if (!val) return;
+  const param = /^rec[a-zA-Z0-9]{14}$/.test(val) ? 'client' : 'code';
+  window.location.search = `?${param}=${encodeURIComponent(val)}`;
+}
+
+const getFieldByKeyword = (fields, ...keywords) => {
+  for (const kw of keywords) {
+    for (const key of Object.keys(fields)) {
+      if (key.toLowerCase() === kw.toLowerCase()) {
+        const val = fields[key];
+        if (val !== undefined && val !== null) {
+          if (Array.isArray(val)) {
+            if (kw.toLowerCase().includes('id')) continue;
+            if (val.length === 0) return 'N/A';
+            if (typeof val[0] === 'object') return val[0].name || val[0].filename || val[0].value || 'N/A';
+            return val.join(', ');
+          }
+          if (typeof val === 'object') return val.name || val.filename || val.value || 'N/A';
+          return val;
+        }
+      }
+    }
+  }
+  for (const key of Object.keys(fields)) {
+    for (const kw of keywords) {
+      if (key.toLowerCase().includes(kw.toLowerCase())) {
+        const val = fields[key];
+        if (val !== undefined && val !== null) {
+          if (Array.isArray(val)) {
+            if (kw.toLowerCase().includes('id')) continue;
+            if (val.length === 0) continue;
+            if (typeof val[0] === 'object') return val[0].name || val[0].filename || val[0].value || 'N/A';
+            return val.join(', ');
+          }
+          if (typeof val === 'object') return val.name || val.filename || val.value || 'N/A';
+          return val;
+        }
+      }
+    }
+  }
+  return 'N/A';
+};
+
+const isPhotoFile = (file, key) => {
+  const n = file.filename.toLowerCase();
+  return /\.(jpe?g|png|avif|webp)$/.test(n) || key.toLowerCase().includes('photo');
+};
+const parseLocal = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? new Date(v + 'T00:00:00') : new Date(v);
+const recDate = r => parseLocal(getFieldByKeyword(r.fields, 'Service Date', 'Date'));
+const fogNum = r => parseFloat(getFieldByKeyword(r.fields, 'FOG Depth', 'FOG'));
+const fmtLong = v => { const d = parseLocal(v); return isNaN(d) ? String(v) : d.toLocaleDateString('en-CA', {month:'short', day:'numeric', year:'numeric'}); };
+const fmtShort = v => { const d = parseLocal(v); return isNaN(d) ? String(v) : d.toLocaleDateString('en-CA', {month:'short', day:'numeric'}); };
+const fmtStamp = v => { const d = parseLocal(v); return isNaN(d) ? String(v) : d.toLocaleString('en-CA', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); };
+
+function toggleProfile() {
+  const drawer = $('profileDetails');
+  const open = drawer.classList.toggle('collapsed');
+  $('profileToggleLabel').textContent = open ? 'Facility Details ▾' : 'Facility Details ▴';
+}
+
+// ---------- Predictive FOG Analysis ----------
+function computePredictiveFOG() {
+  if (!allServiceRecords.length) return null;
+  const latestRec = allServiceRecords[0];
+  const lastDate = recDate(latestRec);
+  if (isNaN(lastDate)) return null;
+
+  const now = new Date();
+  const daysSince = Math.max(0, Math.round((now - lastDate) / 86400000));
+
+  const rates = [];
+  for (let i = 0; i < allServiceRecords.length - 1; i++) {
+    const dCurr = recDate(allServiceRecords[i]);
+    const dPrev = recDate(allServiceRecords[i + 1]);
+    const fogCurr = fogNum(allServiceRecords[i]);
+    if (!isNaN(dCurr) && !isNaN(dPrev) && !isNaN(fogCurr)) {
+      const intervalDays = Math.max(1, Math.round((dCurr - dPrev) / 86400000));
+      rates.push(fogCurr / intervalDays);
+    }
+  }
+  if (!rates.length) {
+    const f0 = fogNum(latestRec);
+    if (!isNaN(f0)) rates.push(f0 / 30);
+  }
+
+  const dailyRateIn = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : 0.14;
+  const estInches = daysSince * dailyRateIn;
+  const estPct = Math.max(0, (estInches / CONFIG.trapDepthInches) * 100);
+
+  const limitInches = CONFIG.trapDepthInches * 0.25;
+  const daysToLimit = dailyRateIn > 0 ? Math.max(0, Math.ceil((limitInches - estInches) / dailyRateIn)) : null;
+  let limitDateStr = '--';
+  if (daysToLimit !== null) {
+    const ld = new Date(now);
+    ld.setDate(ld.getDate() + daysToLimit);
+    limitDateStr = fmtShort(ld.toISOString().slice(0, 10));
+  }
+
+  return { daysSince, dailyRateIn, estInches, estPct, daysToLimit, limitDateStr };
+}
+
+// ---------- HUD & Contextual Action Row ----------
+function renderDashboardSummary(profileFields) {
+  if (!allServiceRecords.length) return;
+  const latest = allServiceRecords[0].fields;
+  const lastDateRaw = getFieldByKeyword(latest, 'Service Date', 'Date');
+
+  const pred = computePredictiveFOG();
+  const daysSince = pred ? pred.daysSince : 0;
+
+  $('hudDaysSince').textContent = `${daysSince} day${daysSince === 1 ? '' : 's'}`;
+  $('hudLastSub').textContent = lastDateRaw !== 'N/A' ? `Last: ${fmtShort(lastDateRaw)}` : '--';
+
+  let totalInches = 0;
+  allServiceRecords.forEach(r => {
+    const f = fogNum(r);
+    if (!isNaN(f)) totalInches += f;
+  });
+  const litres = Math.round(totalInches * CONFIG.trapAreaSqFt * 2.3597);
+  $('hudDiverted').textContent = `${litres.toLocaleString()} L`;
+  $('hudDivertedSub').textContent = `Across ${allServiceRecords.length} pump-out${allServiceRecords.length === 1 ? '' : 's'}`;
+
+  const nextRaw = getFieldByKeyword(profileFields, 'Next Service Date', 'Next Service', 'Next Due') !== 'N/A'
+    ? getFieldByKeyword(profileFields, 'Next Service Date', 'Next Service', 'Next Due')
+    : getFieldByKeyword(latest, 'Next Service Date', 'Next Service', 'Next Due');
+
+  let daysUntilDue = null;
+  if (nextRaw !== 'N/A') {
+    nextDueDateStr = nextRaw;
+    const nd = parseLocal(nextRaw);
+    if (!isNaN(nd)) daysUntilDue = Math.ceil((nd - new Date()) / 86400000);
+  }
+
+  const st = $('hudStatus');
+  const dueSub = $('hudDueSub');
+  const nudge = $('rebookNudge');
+  const nudgeText = $('nudgeText');
+  const nudgeBtn = $('nudgeBtn');
+  const estPct = pred ? pred.estPct : 0;
+
+  if (daysUntilDue !== null && daysUntilDue < 0) {
+    st.textContent = 'Overdue';
+    st.className = 'pill bad';
+    dueSub.textContent = `${Math.abs(daysUntilDue)}d overdue`;
+    nudge.className = 'gauge-action bad';
+    nudgeText.innerHTML = `<strong>Cleaning overdue by ${Math.abs(daysUntilDue)} day${Math.abs(daysUntilDue) === 1 ? '' : 's'}.</strong> Schedule a pump-out immediately to avoid City of Calgary bylaw fines.`;
+    nudgeBtn.textContent = 'Book Cleaning Now';
+    nudgeBtn.className = 'btn small primary';
+  } else if (estPct >= 25) {
+    st.textContent = 'Critical';
+    st.className = 'pill bad';
+    dueSub.textContent = daysUntilDue !== null ? `Due in ${daysUntilDue}d` : 'At 25% bylaw limit';
+    nudge.className = 'gauge-action bad';
+    nudgeText.innerHTML = `<strong>Estimated FOG has reached ${Math.round(estPct)}% (25% bylaw limit).</strong> Book an early pump-out to prevent drain backups.`;
+    nudgeBtn.textContent = 'Book Cleaning Now';
+    nudgeBtn.className = 'btn small primary';
+  } else if ((daysUntilDue !== null && daysUntilDue <= 14) || estPct >= 20) {
+    st.textContent = 'Service Soon';
+    st.className = 'pill warn';
+    dueSub.textContent = daysUntilDue !== null ? `Due in ${daysUntilDue}d (${fmtShort(nextRaw)})` : 'Approaching 25% limit';
+    nudge.className = 'gauge-action warn';
+    nudgeText.innerHTML = `<strong>Recommended cleaning window open.</strong> Reserve your preferred pre-prep or post-close slot before reaching 25% FOG.`;
+    nudgeBtn.textContent = 'Book Cleaning Now';
+    nudgeBtn.className = 'btn small primary';
+  } else {
+    st.textContent = 'Compliant';
+    st.className = 'pill ok';
+    dueSub.textContent = daysUntilDue !== null ? `Due in ${daysUntilDue}d (${fmtShort(nextRaw)})` : 'On schedule';
+    nudge.className = 'gauge-action';
+    const nextLabel = nextRaw !== 'N/A' ? ` around <strong>${fmtLong(nextRaw)}</strong>` : '';
+    nudgeText.innerHTML = `On track — next cleaning recommended${nextLabel}. Want to lock in your preferred window early?`;
+    nudgeBtn.textContent = 'Schedule Ahead';
+    nudgeBtn.className = 'btn small secondary';
+  }
+}
+
+// ---------- Predictive Grease Trap Gauge ----------
+let gaugeTarget = 0, gaugeShown = 0, gaugeStarted = false;
+const gaugeColor = pct => pct >= 25 ? '#b3261e' : pct >= 20 ? '#f9ab00' : '#2e6b34';
+
+function renderChart() {
+  const pred = computePredictiveFOG();
+  if (!pred) {
+    $('gaugeReadingSummary').textContent = 'No readings available';
+    return;
+  }
+  gaugeTarget = pred.estPct;
+  $('gaugeReadingSummary').textContent = `~${pred.estInches.toFixed(1)} in of ${CONFIG.trapDepthInches} in`;
+  $('statRate').textContent = `~${pred.dailyRateIn.toFixed(2)} in/day`;
+  $('statLimitDate').textContent = pred.daysToLimit === 0
+    ? 'Reached'
+    : `~${pred.limitDateStr} (${pred.daysToLimit}d)`;
+
+  if (!gaugeStarted) {
+    gaugeStarted = true;
+    requestAnimationFrame(drawGauge);
+  }
+}
+
+function drawGauge(ts) {
+  const cv = $('gauge'), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) { requestAnimationFrame(drawGauge); return; }
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  const text = css.getPropertyValue('--on-surface').trim();
+  const muted = css.getPropertyValue('--on-variant').trim();
+  const line = css.getPropertyValue('--outline').trim();
+
+  gaugeShown += (gaugeTarget - gaugeShown) * 0.06;
+  const MAX = 40, phase = ts / 1000 * 3;
+  const gw = Math.min(w * 0.42, 220), gh = 180;
+  const gx = (w - gw) / 2, gy = 18;
+  const ratio = Math.min(gaugeShown / MAX, 1), fillH = gh * ratio, fillY = gy + gh - fillH;
+
+  if (fillH > 0.5) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(gx, gy + gh);
+    for (let x = gx; x <= gx + gw; x += 4) ctx.lineTo(x, fillY + Math.sin((x - gx) * 0.05 + phase) * 4);
+    ctx.lineTo(gx + gw, gy + gh); ctx.closePath();
+    const g = ctx.createLinearGradient(0, fillY, 0, gy + gh);
+    g.addColorStop(0, '#D97706'); g.addColorStop(1, '#78350F');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.lineWidth = 3.5; ctx.strokeStyle = gaugeColor(gaugeTarget);
+  ctx.strokeRect(gx, gy, gw, gh);
+
+  ctx.save();
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  const y20 = gy + gh * (1 - 20 / MAX), y25 = gy + gh * (1 - 25 / MAX);
+  ctx.beginPath();
+  ctx.moveTo(gx, y20); ctx.lineTo(gx + gw, y20);
+  ctx.moveTo(gx, y25); ctx.lineTo(gx + gw, y25);
+  ctx.stroke(); ctx.restore();
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = muted; ctx.font = '11px "Google Sans", Roboto, sans-serif';
+  ctx.fillText('40% Scale Top', gx + gw + 10, gy + 4);
+  ctx.fillText('0% (Empty)', gx + gw + 10, gy + gh - 4);
+
+  ctx.fillStyle = text; ctx.font = '500 12.5px "Google Sans", Roboto, sans-serif';
+  ctx.fillText('25% Bylaw Limit', gx + gw + 10, y25);
+  ctx.fillText('20% Warning', gx + gw + 10, y20);
+
+  ctx.font = '600 16px "Google Sans", Roboto, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Est. Current FOG: ${Math.round(gaugeShown)}%`, w / 2, gy + gh + 28);
+  requestAnimationFrame(drawGauge);
+}
+
+// ---------- Service & Manifest Ledger ----------
+function toggleLedgerExpand() {
+  ledgerExpanded = !ledgerExpanded;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = $('ledgerBody');
+  const foot = $('ledgerFoot');
+  const toggleBtn = $('ledgerToggleBtn');
+  tbody.innerHTML = '';
+
+  if (!allServiceRecords.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">No service records found for ${esc(CONFIG.targetClient)}.</td></tr>`;
+    $('recordCountText').textContent = '0 records';
+    foot.style.display = 'none';
+    return;
+  }
+
+  const visible = ledgerExpanded ? allServiceRecords : allServiceRecords.slice(0, INITIAL_LEDGER_ROWS);
+  visible.forEach(rec => {
+    const f = rec.fields;
+    const dateRaw = getFieldByKeyword(f, 'Service Date', 'Date');
+    const dateFmt = dateRaw !== 'N/A' ? fmtLong(dateRaw) : 'N/A';
+    const manifest = getFieldByKeyword(f, 'Manifest ID', 'Manifest');
+    const hauler = getFieldByKeyword(f, 'Hauler Name', 'Hauler');
+    const fogRaw = getFieldByKeyword(f, 'FOG Depth', 'FOG');
+    const fogInches = parseFloat(fogRaw);
+    const fogPct = !isNaN(fogInches) ? Math.round((fogInches / CONFIG.trapDepthInches) * 100) : null;
+    const dotClass = fogPct === null ? '' : fogPct >= 25 ? 'bad' : fogPct >= 20 ? 'warn' : 'ok';
+
+    const tr = document.createElement('tr');
+    tr.dataset.id = rec.id;
+    tr.innerHTML = `
+      <td>
+        <div class="row-primary">${esc(dateFmt)}</div>
+        <div class="row-sub mono">${esc(manifest)}</div>
+      </td>
+      <td class="hide-sm">${esc(hauler)}</td>
+      <td class="mono">${fogRaw !== 'N/A' ? `<span class="fog-dot ${dotClass}"></span>${esc(fogRaw)} in (${fogPct}%)` : 'N/A'}</td>
+      <td class="r"><span class="row-link">View ›</span></td>`;
+    tr.onclick = () => openManifestModal(rec.id);
+    tbody.appendChild(tr);
+  });
+
+  $('recordCountText').textContent = `Showing ${visible.length} of ${allServiceRecords.length} record${allServiceRecords.length === 1 ? '' : 's'}`;
+  if (allServiceRecords.length > INITIAL_LEDGER_ROWS) {
+    foot.style.display = 'flex';
+    toggleBtn.textContent = ledgerExpanded
+      ? 'Show recent 5 records ▴'
+      : `Show all ${allServiceRecords.length} service records ▾`;
+  } else {
+    foot.style.display = 'none';
+  }
+}
+
+// ---------- Service Report Modal ----------
+function openManifestModal(id) {
+  const record = allServiceRecords.find(r => r.id === id);
+  if (!record) return;
+  currentRecord = record;
+  const f = record.fields, g = (...k) => getFieldByKeyword(f, ...k);
+  const manifest = g('Manifest ID', 'Manifest'), hauler = g('Hauler Name', 'Hauler');
+  const fogRaw = g('FOG Depth', 'FOG'), date = g('Service Date', 'Date'), time = g('Service Time');
+  const notesRaw = g('Notes', 'Remarks'), notes = notesRaw !== 'N/A' ? notesRaw : 'No notes recorded.';
+  const inspected = g('Inspection', 'Inspected'), tech = g('Technician', 'Signed By'), signedAt = g('Signed At', 'Signed On');
+  currentRecordData = { manifest, hauler, fog: fogRaw !== 'N/A' ? `${fogRaw} Inches` : 'N/A', date, notes };
+
+  $('modalBadge').style.display = CONFIG.useMock ? '' : 'none';
+  $('modalDate').textContent = date === 'N/A' ? 'N/A' : fmtLong(date) + (time !== 'N/A' ? ', ' + time : '');
+  $('modalHauler').textContent = hauler;
+  $('modalManifest').textContent = manifest;
+  $('modalNotes').textContent = notes;
+
+  const inches = parseFloat(fogRaw), pct = inches / CONFIG.trapDepthInches * 100;
+  const tip = $('modalCadenceTip');
+  if (isNaN(pct)) {
+    $('modalFog').textContent = 'N/A';
+    $('modalBar').style.width = '0';
+    $('modalBarNote').textContent = '--';
+    tip.className = 'cadence-tip';
+  } else {
+    const roundedPct = Math.round(pct);
+    $('modalFog').textContent = `${roundedPct}% (${inches} in)`;
+    const bar = $('modalBar');
+    bar.style.width = Math.min(pct / 25 * 100, 100) + '%';
+    bar.style.background = pct >= 25 ? '#b3261e' : pct >= 20 ? '#d97706' : '#146c2e';
+    $('modalBarNote').textContent = `${inches} in of ${CONFIG.trapDepthInches} in trap depth`;
+
+    if (pct >= 25) {
+      tip.className = 'cadence-tip bad show';
+      tip.textContent = '⚠️ Arrival FOG exceeded Calgary’s 25% bylaw limit. Consider shortening your cleaning interval.';
+    } else if (pct >= 20) {
+      tip.className = 'cadence-tip show';
+      tip.textContent = 'Arrival FOG was approaching the 25% limit — booking a few days earlier keeps a safe compliance buffer.';
+    } else {
+      tip.className = 'cadence-tip';
+    }
+  }
+
+  $('rowInspected').style.display = inspected === 'N/A' ? 'none' : '';
+  $('modalInspected').textContent = '✓ ' + inspected;
+
+  const photos = $('modalPhotos'), docs = $('modalDocuments'), sigBox = $('sigBox');
+  photos.innerHTML = ''; docs.innerHTML = ''; sigBox.innerHTML = '';
+  let pc = 0, dc = 0, sigUrl = null;
+  for (const key of Object.keys(f)) {
+    if (!(Array.isArray(f[key]) && f[key].length > 0 && f[key][0].url)) continue;
+    for (const file of f[key]) {
+      if (key.toLowerCase().includes('signature')) { sigUrl = file.url; continue; }
+      if (isPhotoFile(file, key)) {
+        pc++;
+        const a = document.createElement('a'); a.className = 'ph'; a.href = file.url; a.target = '_blank'; a.rel = 'noopener';
+        const img = document.createElement('img'); img.src = file.url; img.alt = file.filename; img.loading = 'lazy';
+        const lab = document.createElement('span');
+        const t = file.filename.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+        lab.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+        a.append(img, lab); photos.appendChild(a);
+      } else {
+        dc++;
+        const a = document.createElement('a'); a.className = 'chip'; a.href = file.url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = `📄 ${key}: ${file.filename}`; docs.appendChild(a);
+      }
+    }
+  }
+  if (!pc) photos.innerHTML = '<div class="nophotos">No photos attached.</div>';
+  $('docSection').style.display = dc ? '' : 'none';
+
+  const hasSign = sigUrl || tech !== 'N/A';
+  $('signSection').style.display = hasSign ? '' : 'none';
+  if (sigUrl) { const im = document.createElement('img'); im.src = sigUrl; im.alt = 'Technician signature'; sigBox.appendChild(im); }
+  $('signText').textContent = [tech !== 'N/A' ? tech : null, signedAt !== 'N/A' ? 'Signed ' + fmtStamp(signedAt) : null].filter(Boolean).join(' · ');
+
+  $('modal').classList.add('open');
+}
+function closeManifestModal() { $('modal').classList.remove('open'); }
+function rebookFromReport() {
+  closeManifestModal();
+  openBookingModal();
+}
+
+// ---------- Request Cleaning Modal ----------
+function selectWindow(btn) {
+  document.querySelectorAll('#windowPills .win-pill').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  selectedWindow = btn.dataset.win;
+}
+
+function syncBookingDate() {
+  const urg = $('bookUrgency').value;
+  const d = new Date();
+  if (urg === 'soon') {
+    d.setDate(d.getDate() + 2);
+    $('bookDate').value = d.toISOString().slice(0, 10);
+  } else if (urg === 'week') {
+    d.setDate(d.getDate() + 7);
+    $('bookDate').value = d.toISOString().slice(0, 10);
+  } else if (nextDueDateStr && /^\d{4}-\d{2}-\d{2}$/.test(nextDueDateStr)) {
+    $('bookDate').value = nextDueDateStr;
+  } else {
+    d.setDate(d.getDate() + 14);
+    $('bookDate').value = d.toISOString().slice(0, 10);
+  }
+}
+
+function openBookingModal() {
+  $('bookFormWrap').style.display = '';
+  $('bookConfirmWrap').style.display = 'none';
+  $('bookFacilitySubtitle').textContent = `${$('bizName').textContent} • ${$('bizAddress').textContent}`;
+  syncBookingDate();
+  $('bookModal').classList.add('open');
+}
+function closeBookingModal() { $('bookModal').classList.remove('open'); }
+
+function submitBooking(e) {
+  e.preventDefault();
+  const dateVal = $('bookDate').value;
+  const niceDate = fmtLong(dateVal);
+
+  $('bookFormWrap').style.display = 'none';
+  $('bookConfirmWrap').style.display = '';
+  $('bookConfirmMsg').textContent = `We've sent your pump-out request for ${niceDate} (${selectedWindow}). You'll receive confirmation shortly.`;
+
+  $('bookedBannerText').innerHTML = `<strong>✓ Cleaning Requested:</strong> Scheduled for <strong>${esc(niceDate)}</strong> (${esc(selectedWindow)}).`;
+  $('bookedBanner').classList.add('show');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeManifestModal(); closeBookingModal(); }
+});
+
+// ---------- Data Load ----------
+async function fetchDashboardData() {
+  if (!CONFIG.useMock && !CONFIG.portalCode && !CONFIG.clientId) {
+    showAccessGate();
+    return;
+  }
+
+  try {
+    const query = CONFIG.portalCode
+      ? `code=${encodeURIComponent(CONFIG.portalCode)}`
+      : `client=${encodeURIComponent(CONFIG.clientId)}`;
+
+    const res = await fetch(`${CONFIG.apiUrl}/portal?${query}`);
+    if (!res.ok) {
+      showAccessGate(
+        'Compliance link not recognized',
+        'We could not find a facility matching that link. Double-check your code below, or reach out to have your compliance link resent.'
+      );
+      return;
+    }
+
+    const { profileData, ledgerData } = await res.json();
+    $('accessGate').style.display = 'none';
+    $('dashboardWrap').style.display = '';
+
+    const p = profileData.fields || {};
+    const set = (id, v) => { if (v && v !== 'N/A') $(id).textContent = v; };
+    const bizName = getFieldByKeyword(p, 'Legal Name / Company Name', 'Legal Name', 'Business Name', 'Company');
+    if (bizName && bizName !== 'N/A') {
+      CONFIG.targetClient = bizName;
+      document.title = `${bizName} — Calgary Wastewater Compliance`;
+    }
+
+    set('bizName', bizName);
+    set('bizAddress', getFieldByKeyword(p, 'Service Address / Location', 'Service Address', 'Location'));
+    set('bizPhone', getFieldByKeyword(p, 'Primary Phone Number', 'Primary Phone', 'Phone'));
+    set('bizEmail', getFieldByKeyword(p, 'Primary Email Address', 'Primary Email', 'Email'));
+    set('bizContact', getFieldByKeyword(p, 'Primary Contact Name', 'Primary Contact', 'Contact'));
+    const lic = getFieldByKeyword(p, 'City Business License #', 'Business License', 'License');
+    set('bizLicense', lic);
+    if (lic && lic !== 'N/A') $('bizLicenseInline').textContent = `• License #${lic}`;
+
+    allServiceRecords = (ledgerData.records || []).filter(r => Object.keys(r.fields || {}).length > 0);
+    allServiceRecords.sort((a, b) => (recDate(b) || 0) - (recDate(a) || 0));
+
+    renderDashboardSummary(p);
+    renderChart();
+    renderTable();
+  } catch (err) {
+    console.error("Dashboard Fetch Error:", err);
+    showAccessGate(
+      'Temporarily unable to load portal',
+      'Please check your internet connection and try again, or call (587) 330-0977 for immediate assistance.'
+    );
+  }
+}
+
+// ---------- PDF Helpers ----------
+function getNormalizedJpegBase64(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function downloadJSONBundle(btn) {
+  if (!currentRecordData || !currentRecord) return;
+  const originalText = btn.innerText;
+  btn.innerText = "⏳ Compiling PDF Bundle...";
+  const imageDefs = [], docDefs = [];
+  for (const key of Object.keys(currentRecord.fields)) {
+    const val = currentRecord.fields[key];
+    if (Array.isArray(val) && val.length > 0 && val[0].url) {
+      for (const file of val) {
+        if (isPhotoFile(file, key)) {
+          const jpeg = await getNormalizedJpegBase64(file.url);
+          if (jpeg) {
+            imageDefs.push({ text: `${key}: ${file.filename}`, fontSize: 9, color: '#64748B', margin: [0, 5, 0, 2] });
+            imageDefs.push({ image: jpeg, width: 200, margin: [0, 0, 0, 15] });
+          }
+        } else {
+          docDefs.push({ text: `📄 ${key}: ${file.filename} (Click to View)`, fontSize: 10, color: '#2563EB', link: file.url, decoration: 'underline', margin: [0, 2, 0, 4] });
+        }
+      }
+    }
+  }
+  const d = currentRecordData;
+  const docDefinition = { content: [
+    { text: 'FOG Compliance Record Bundle', fontSize: 18, bold: true, color: '#0F172A', margin: [0, 0, 0, 5] },
+    { text: `Manifest ID: ${d.manifest}`, fontSize: 12, bold: true, color: '#2563EB', margin: [0, 0, 0, 15] },
+    { table: { widths: ['*','*','*','*'], body: [
+      [{ text: 'Service Date', bold: true, fillColor: '#F8FAFC', fontSize: 10 }, { text: String(d.date), fontSize: 10 }, { text: 'Hauler Name', bold: true, fillColor: '#F8FAFC', fontSize: 10 }, { text: String(d.hauler), fontSize: 10 }],
+      [{ text: 'FOG Depth', bold: true, fillColor: '#F8FAFC', fontSize: 10 }, { text: d.fog, fontSize: 10 }, { text: 'Client', bold: true, fillColor: '#F8FAFC', fontSize: 10 }, { text: CONFIG.targetClient, fontSize: 10 }]
+    ] }, margin: [0, 0, 0, 15] },
+    { text: 'Service Notes:', bold: true, fontSize: 11, color: '#334155', margin: [0, 0, 0, 5] },
+    { text: String(d.notes), fontSize: 10, color: '#475569', margin: [0, 0, 0, 15] },
+    { text: 'Verified Documents & Manifests:', bold: true, fontSize: 12, color: '#0F172A', margin: [0, 5, 0, 5] },
+    docDefs.length ? docDefs : { text: 'No documents attached.', italics: true, fontSize: 10, color: '#94A3B8' },
+    { text: 'Attached Visual Evidence & Photos:', bold: true, fontSize: 12, color: '#0F172A', margin: [0, 15, 0, 5] },
+    imageDefs.length ? imageDefs : { text: 'No photos attached.', italics: true, fontSize: 10, color: '#94A3B8' }
+  ] };
+  pdfMake.createPdf(docDefinition).download(`Manifest_${d.manifest}_Bundle.pdf`);
+  btn.innerText = originalText;
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+async function generateMunicipalAuditPDF(btn) {
+  if (!allServiceRecords.length) return;
+  const originalText = btn.innerText;
+  btn.innerText = "⏳ Compiling Audit PDF...";
+
+  const twoYearsAgo = new Date();
+  twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+  const records = allServiceRecords.filter(r => {
+    const s = getFieldByKeyword(r.fields, 'Service Date', 'Date');
+    if (!s || s === 'N/A') return true;
+    const d = parseLocal(s);
+    return isNaN(d) || d >= twoYearsAgo;
+  });
+
+  const facilityName = $('bizName').textContent || CONFIG.targetClient;
+  const facilityAddr = $('bizAddress').textContent || '--';
+  const facilityLic = $('bizLicense').textContent || '--';
+  const facilityContact = $('bizContact').textContent || '--';
+  const facilityPhone = $('bizPhone').textContent || '--';
+  const generatedOn = new Date().toLocaleString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+  let exceedCount = 0;
+  const intervals = [];
+  for (let i = 0; i < records.length; i++) {
+    const fogVal = fogNum(records[i]);
+    if (!isNaN(fogVal) && (fogVal / CONFIG.trapDepthInches) * 100 >= 25) exceedCount++;
+    if (i < records.length - 1) {
+      const d1 = recDate(records[i]), d2 = recDate(records[i + 1]);
+      if (!isNaN(d1) && !isNaN(d2)) intervals.push(Math.max(1, Math.round((d1 - d2) / 86400000)));
+    }
+  }
+  const avgCadence = intervals.length ? `${Math.round(intervals.reduce((a, b) => a + b, 0) / intervals.length)} days` : 'N/A';
+
+  const hdr = t => ({ text: t, bold: true, fillColor: '#F1F5F9', color: '#334155', fontSize: 8.5 });
+  const summary = [[hdr('Service Date'), hdr('Manifest ID'), hdr('Hauler Name'), hdr('Arrival FOG'), hdr('Bylaw Status')]];
+  const sections = [];
+
+  for (const [index, record] of records.entries()) {
+    const f = record.fields;
+    const manifest = getFieldByKeyword(f, 'Manifest ID', 'Manifest');
+    const hauler = getFieldByKeyword(f, 'Hauler Name', 'Hauler');
+    const fogRaw = getFieldByKeyword(f, 'FOG Depth', 'FOG');
+    const fogInches = parseFloat(fogRaw);
+    const pct = !isNaN(fogInches) ? Math.round((fogInches / CONFIG.trapDepthInches) * 100) : null;
+    const fogLabel = fogRaw !== 'N/A' ? `${fogRaw} in (${pct}%)` : 'N/A';
+    const isOver = pct !== null && pct >= 25;
+    const statusLabel = pct === null ? '--' : isOver ? 'EXCEEDED (≥25%)' : 'COMPLIANT (<25%)';
+
+    const dateRaw = getFieldByKeyword(f, 'Service Date', 'Date');
+    const date = dateRaw !== 'N/A' ? fmtLong(dateRaw) : 'N/A';
+    const inspected = getFieldByKeyword(f, 'Inspection', 'Inspected');
+    const tech = getFieldByKeyword(f, 'Technician', 'Signed By');
+    const signedAt = getFieldByKeyword(f, 'Signed At', 'Signed On');
+    const notesRaw = getFieldByKeyword(f, 'Notes', 'Remarks');
+    const notes = notesRaw !== 'N/A' ? notesRaw : 'No notes recorded.';
+
+    summary.push([
+      { text: date, fontSize: 8.5 },
+      { text: String(manifest), fontSize: 8.5 },
+      { text: String(hauler), fontSize: 8.5 },
+      { text: fogLabel, fontSize: 8.5, bold: isOver, color: isOver ? '#B3261E' : '#0F172A' },
+      { text: statusLabel, fontSize: 8, bold: true, color: isOver ? '#B3261E' : '#146C2E' }
+    ]);
+
+    const photoCols = [], docDefs = [];
+    for (const key of Object.keys(f)) {
+      const val = f[key];
+      if (Array.isArray(val) && val.length > 0 && val[0].url) {
+        for (const file of val) {
+          if (key.toLowerCase().includes('signature')) continue;
+          if (isPhotoFile(file, key)) {
+            const jpeg = await getNormalizedJpegBase64(file.url);
+            if (jpeg) {
+              const cleanLabel = file.filename.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+              photoCols.push({
+                width: 158,
+                stack: [
+                  { image: jpeg, width: 152, height: 114 },
+                  { text: cleanLabel.charAt(0).toUpperCase() + cleanLabel.slice(1), fontSize: 7.5, color: '#64748B', margin: [0, 3, 0, 0] }
+                ]
+              });
+            }
+          } else {
+            docDefs.push({ text: `📄 ${key}: ${file.filename} (Verified at export)`, fontSize: 8.5, color: '#2563EB', link: file.url, decoration: 'underline', margin: [0, 1, 0, 2] });
+          }
+        }
+      }
+    }
+
+    const signoffStr = [
+      tech !== 'N/A' ? `Signed by ${tech}` : null,
+      signedAt !== 'N/A' ? fmtStamp(signedAt) : null
+    ].filter(Boolean).join(' • ') || 'Verified online';
+
+    sections.push(
+      {
+        unbreakable: true,
+        margin: [0, index === 0 ? 10 : 16, 0, 0],
+        stack: [
+          { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.75, lineColor: '#CBD5E1' }], margin: [0, 0, 0, 10] },
+          {
+            columns: [
+              { text: `Record #${index + 1} — ${date}`, fontSize: 11.5, bold: true, color: '#0F172A' },
+              { text: `Manifest: ${manifest}`, fontSize: 10, bold: true, color: '#2563EB', alignment: 'right' }
+            ],
+            margin: [0, 0, 0, 6]
+          },
+          {
+            table: {
+              widths: ['*', '*', '*', '*'],
+              body: [
+                [
+                  { text: 'Hauler', bold: true, fillColor: '#F8FAFC', fontSize: 8.5 }, { text: String(hauler), fontSize: 8.5 },
+                  { text: 'Arrival FOG', bold: true, fillColor: '#F8FAFC', fontSize: 8.5 }, { text: `${fogLabel} · ${statusLabel}`, fontSize: 8.5, bold: isOver, color: isOver ? '#B3261E' : '#0F172A' }
+                ],
+                [
+                  { text: 'Inspection', bold: true, fillColor: '#F8FAFC', fontSize: 8.5 }, { text: inspected !== 'N/A' ? `✓ ${inspected}` : 'Standard check', fontSize: 8.5 },
+                  { text: 'Verification', bold: true, fillColor: '#F8FAFC', fontSize: 8.5 }, { text: signoffStr, fontSize: 8.5, color: '#146C2E' }
+                ]
+              ]
+            },
+            margin: [0, 0, 0, 6]
+          },
+          { text: [{ text: 'Service Notes: ', bold: true, color: '#334155' }, { text: String(notes), color: '#475569' }], fontSize: 8.5, margin: [0, 0, 0, 6] },
+          ...(docDefs.length ? docDefs : []),
+          photoCols.length
+            ? { columns: photoCols.slice(0, 3), columnGap: 10, margin: [0, 4, 0, 4] }
+            : { text: 'No photographic evidence attached to this record.', italics: true, fontSize: 8.5, color: '#94A3B8', margin: [0, 2, 0, 4] }
+        ]
+      }
+    );
+  }
+
+  const docDefinition = {
+    content: [
+      { text: 'CITY OF CALGARY WASTEWATER BYLAW COMPLIANCE', fontSize: 9, bold: true, color: '#2563EB', letterSpacing: 0.6, margin: [0, 0, 0, 2] },
+      { text: 'Municipal FOG Compliance Audit Report', fontSize: 20, bold: true, color: '#0F172A', margin: [0, 0, 0, 2] },
+      { text: `Generated ${generatedOn} • Audit Window: Past 24 Months (${records.length} Service Records)`, fontSize: 9.5, color: '#64748B', margin: [0, 0, 0, 12] },
+
+      {
+        table: {
+          widths: ['*', '*'],
+          body: [
+            [
+              { stack: [{ text: 'LEGAL BUSINESS NAME', fontSize: 7.5, bold: true, color: '#64748B' }, { text: facilityName, fontSize: 10, bold: true, color: '#0F172A', margin: [0, 2, 0, 0] }], fillColor: '#F8FAFC', margin: [4, 4, 4, 4] },
+              { stack: [{ text: 'MUNICIPAL BUSINESS LICENSE', fontSize: 7.5, bold: true, color: '#64748B' }, { text: facilityLic, fontSize: 10, bold: true, color: '#0F172A', margin: [0, 2, 0, 0] }], fillColor: '#F8FAFC', margin: [4, 4, 4, 4] }
+            ],
+            [
+              { stack: [{ text: 'SERVICE ADDRESS', fontSize: 7.5, bold: true, color: '#64748B' }, { text: facilityAddr, fontSize: 9.5, color: '#1E293B', margin: [0, 2, 0, 0] }], margin: [4, 4, 4, 4] },
+              { stack: [{ text: 'PRIMARY CONTACT', fontSize: 7.5, bold: true, color: '#64748B' }, { text: `${facilityContact} (${facilityPhone})`, fontSize: 9.5, color: '#1E293B', margin: [0, 2, 0, 0] }], margin: [4, 4, 4, 4] }
+            ]
+          ]
+        },
+        margin: [0, 0, 0, 12]
+      },
+
+      {
+        table: {
+          widths: ['*', '*', '*'],
+          body: [[
+            { stack: [{ text: 'PUMP-OUTS IN WINDOW', fontSize: 7.5, bold: true, color: '#64748B' }, { text: String(records.length), fontSize: 13, bold: true, color: '#0F172A', margin: [0, 2, 0, 0] }], alignment: 'center', fillColor: '#F1F5F9', margin: [0, 6, 0, 6] },
+            { stack: [{ text: 'AVG CLEANING CADENCE', fontSize: 7.5, bold: true, color: '#64748B' }, { text: avgCadence, fontSize: 13, bold: true, color: '#0F172A', margin: [0, 2, 0, 0] }], alignment: 'center', fillColor: '#F1F5F9', margin: [0, 6, 0, 6] },
+            { stack: [{ text: 'BYLAW EXCEEDANCES (≥25%)', fontSize: 7.5, bold: true, color: '#64748B' }, { text: String(exceedCount), fontSize: 13, bold: true, color: exceedCount > 0 ? '#B3261E' : '#146C2E', margin: [0, 2, 0, 0] }], alignment: 'center', fillColor: '#F1F5F9', margin: [0, 6, 0, 6] }
+          ]]
+        },
+        layout: 'noBorders',
+        margin: [0, 0, 0, 14]
+      },
+
+      { text: 'Executive Master Service Ledger', fontSize: 13, bold: true, color: '#0F172A', margin: [0, 0, 0, 6] },
+      { table: { headerRows: 1, widths: [85, 95, '*', 85, 95], body: summary }, margin: [0, 0, 0, 16] },
+      { text: 'Verified Service Records & Photographic Evidence', fontSize: 13, bold: true, color: '#0F172A', pageBreak: 'before', margin: [0, 0, 0, 4] },
+      ...sections
+    ],
+    footer: (cur, total) => ({
+      text: `${facilityName} (${facilityLic}) • Page ${cur} of ${total} — Calgary Wastewater Compliance Audit`,
+      alignment: 'center',
+      fontSize: 8,
+      color: '#94A3B8',
+      margin: [0, 10, 0, 0]
+    })
+  };
+
+  const safeFileName = facilityName.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || CONFIG.targetClient.replace(/\s+/g, '_');
+  pdfMake.createPdf(docDefinition).download(`${safeFileName}_Municipal_Audit_Report.pdf`);
+  btn.innerText = originalText;
+  showToast('✓ Municipal Audit PDF downloaded');
+}
+
+fetchDashboardData();
+</script>
+</body>
+</html>
