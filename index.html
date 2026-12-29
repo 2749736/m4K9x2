@@ -644,11 +644,7 @@
                             </p>
                         </div>
 
-                        <form id="quote-request-form" action="https://formsubmit.co/calgarywastewater@gmail.com" method="POST" class="space-y-4" novalidate>
-                            <input type="hidden" name="_subject" value="New CWSC Website Request">
-                            <input type="hidden" name="_template" value="table">
-                            <input type="hidden" name="_captcha" value="false">
-                            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+                        <form id="quote-request-form" class="space-y-4" novalidate>
 
                             <div>
                                 <label for="quote-segment" class="block text-xs font-bold text-slate-800 mb-1.5">
@@ -997,6 +993,27 @@
     <script>
         try {
             const CWSC_API_URL = 'https://cwsc-api.calgarywastewater.workers.dev';
+
+            // Shared Worker + Airtable submission helper with timeout (prevents hung buttons)
+            const postServiceRequest = async (payload, timeoutMs = 10000) => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const response = await fetch(`${CWSC_API_URL}/request`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: controller.signal,
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        const errText = await response.text().catch(() => '');
+                        throw new Error(`Request failed (${response.status}): ${errText}`);
+                    }
+                    return await response.json().catch(() => ({}));
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+            };
             let latestQuote = null;
             let previewObjectUrl = null;
             let checklistTimers = [];
@@ -1051,8 +1068,8 @@
                 }
             });
 
-            // 3. Client-Side Image Compression (JPEG <= 768px)
-            const compressImageToJpeg = (file, maxWidth = 768, quality = 0.72) => {
+            // 3. Client-Side Image Compression (JPEG <= 1024px)
+            const compressImageToJpeg = (file, maxWidth = 1024, quality = 0.8) => {
                 return new Promise((resolve, reject) => {
                     const objectUrl = URL.createObjectURL(file);
                     const img = new Image();
@@ -1134,7 +1151,7 @@
                 checklistTimers.push(setTimeout(() => {
                     setCheckStepState(1, 'done');
                     setCheckStepState(2, 'active');
-                }, 3000));
+                }, 2650));
             };
 
             if (modalPhotoInput) {
@@ -1157,7 +1174,7 @@
                     if (modalBookingSuccess) modalBookingSuccess.classList.add('hidden');
 
                     startChecklistSequence();
-                    const minChecklistDelay = new Promise(r => setTimeout(r, 3300));
+                    const minChecklistDelay = new Promise(r => setTimeout(r, 3400));
 
                     try {
                         const compressedBlob = await compressImageToJpeg(file);
@@ -1285,7 +1302,10 @@
 
                     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
                     if (!name || !company || !phone || !emailValid || !location) {
-                        if (modalFormError) modalFormError.classList.remove('hidden');
+                        if (modalFormError) {
+                            modalFormError.textContent = 'Please enter your Name, Business, Phone, a valid Email, and Location.';
+                            modalFormError.classList.remove('hidden');
+                        }
                         return;
                     }
                     if (modalFormError) modalFormError.classList.add('hidden');
@@ -1300,38 +1320,15 @@
                         : 'Photo uploaded (fallback callback)';
 
                     try {
-                        const emailReq = fetch('https://formsubmit.co/ajax/calgarywastewater@gmail.com', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: JSON.stringify({
-                                _subject: `New CWSC Instant Photo Quote Booking: ${company}`,
-                                _template: 'table',
-                                Name: name,
-                                Company: company,
-                                Phone: phone,
-                                Email: email,
-                                Location: location,
-                                'Preferred Window': windowPref,
-                                'Instant Photo Quote': quoteSummary
-                            })
+                        await postServiceRequest({
+                            company,
+                            name,
+                            email,
+                            phone,
+                            location,
+                            window: windowPref,
+                            notes: `[Modal Instant Photo Quote: ${quoteSummary}]`
                         });
-
-                        const workerReq = fetch(`${CWSC_API_URL}/request`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                company,
-                                name,
-                                email,
-                                phone,
-                                location,
-                                window: windowPref,
-                                notes: `[Modal Instant Photo Quote: ${quoteSummary}]`
-                            })
-                        }).catch(() => null);
-
-                        const [response] = await Promise.all([emailReq, workerReq]);
-                        if (!response || !response.ok) throw new Error('Submission failed');
 
                         modalBookingForm.classList.add('hidden');
                         if (modalBookingSuccess && modalSuccessDetail) {
@@ -1341,8 +1338,11 @@
                             modalBookingSuccess.classList.remove('hidden');
                         }
                     } catch (err) {
+                        console.error('Modal booking error:', err);
                         if (modalFormError) {
-                            modalFormError.textContent = 'Could not send request—please call (587) 330-0977 directly.';
+                            modalFormError.textContent = err && err.name === 'AbortError'
+                                ? 'Request timed out—please try again or call (587) 330-0977 directly.'
+                                : 'Could not send request—please call (587) 330-0977 directly.';
                             modalFormError.classList.remove('hidden');
                         }
                     } finally {
@@ -1367,8 +1367,7 @@
                     formTitle: 'Cleaning & Quote Request Form',
                     formSubtitle: 'No photo? No problem. Share your kitchen details and preferred off-peak window—we reply within 24 hours.',
                     button: 'Request cleaning',
-                    confirmTitle: 'Cleaning request received',
-                    subject: 'New CWSC Cleaning Request'
+                    confirmTitle: 'Cleaning request received'
                 },
                 multi: {
                     hint: 'We will reply with a site-by-site schedule and compliance plan.',
@@ -1377,8 +1376,7 @@
                     formTitle: 'Multi-Location Quote Form',
                     formSubtitle: 'Tell us how many locations you manage, trap sizes, and preferred schedule. We reply within 24 hours.',
                     button: 'Request a quote',
-                    confirmTitle: 'Quote request received',
-                    subject: 'New CWSC Multi-Location Quote Request'
+                    confirmTitle: 'Quote request received'
                 }
             };
 
@@ -1446,32 +1444,24 @@
                         quoteSubmitBtn.textContent = 'Sending...';
                     }
 
+                    const segmentLabel = segmentVal === 'multi'
+                        ? 'Multi-location / chain / property manager'
+                        : 'Independent restaurant (one location)';
+                    const combinedNotes = [
+                        `[Type: ${segmentLabel}]`,
+                        `[Service Needed: ${serviceNeeded}]`,
+                        notes || ''
+                    ].filter(Boolean).join(' ');
+
                     try {
-                        const emailReq = fetch('https://formsubmit.co/ajax/calgarywastewater@gmail.com', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: JSON.stringify({
-                                _subject: `${segText[segmentVal].subject}: ${company}`,
-                                _template: 'table',
-                                Name: name,
-                                Company: company,
-                                Email: email,
-                                Phone: phone,
-                                'Service Needed': serviceNeeded,
-                                Location: location,
-                                'Customer Type': segmentVal,
-                                Notes: notes || 'None'
-                            })
+                        await postServiceRequest({
+                            company,
+                            name,
+                            email,
+                            phone,
+                            location,
+                            notes: combinedNotes
                         });
-
-                        const workerReq = fetch(`${CWSC_API_URL}/request`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ company, name, email, phone, location, notes })
-                        }).catch(() => null);
-
-                        const [response] = await Promise.all([emailReq, workerReq]);
-                        if (!response || !response.ok) throw new Error('Submission failed');
 
                         if (quoteConfirmation && quoteConfirmationDetail) {
                             quoteConfirmationDetail.textContent =
@@ -1483,8 +1473,11 @@
                         quoteForm.reset();
                         applySegment();
                     } catch (err) {
+                        console.error('Quote form error:', err);
                         if (quoteError) {
-                            quoteError.textContent = 'Something went wrong sending your request. Please call us directly at (587) 330-0977 or email calgarywastewater@gmail.com.';
+                            quoteError.textContent = err && err.name === 'AbortError'
+                                ? 'Request timed out—please try again, call (587) 330-0977, or email calgarywastewater@gmail.com.'
+                                : 'Something went wrong sending your request. Please call us directly at (587) 330-0977 or email calgarywastewater@gmail.com.';
                             quoteError.classList.remove('hidden');
                         }
                     } finally {
