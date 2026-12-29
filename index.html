@@ -707,6 +707,28 @@
                                        class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
                             </div>
 
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="quote-target-date" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                        Target Cleaning Date
+                                    </label>
+                                    <input type="date" id="quote-target-date" name="targetDate"
+                                           class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                                </div>
+
+                                <div>
+                                    <label for="quote-window" class="block text-xs font-bold text-slate-800 mb-1.5">
+                                        Preferred Window
+                                    </label>
+                                    <select id="quote-window" name="window"
+                                            class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B] focus:ring-2 focus:ring-[#0F417B]/20 transition-all">
+                                        <option value="Before prep (Morning)">Before prep (Morning)</option>
+                                        <option value="After close (Night)">After close (Night)</option>
+                                        <option value="Flexible">Flexible</option>
+                                    </select>
+                                </div>
+                            </div>
+
                             <div>
                                 <label for="quote-notes" class="block text-xs font-bold text-slate-800 mb-1.5">
                                     Notes
@@ -943,10 +965,16 @@
                             </div>
                         </div>
 
+                        <div>
+                            <label for="modal-location" class="block text-xs font-bold text-slate-800 mb-1">Location / Address <span class="text-[#0F417B]">*</span></label>
+                            <input id="modal-location" type="text" required placeholder="Address or neighbourhood"
+                                   class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B]">
+                        </div>
+
                         <div class="grid sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="modal-location" class="block text-xs font-bold text-slate-800 mb-1">Location / Address <span class="text-[#0F417B]">*</span></label>
-                                <input id="modal-location" type="text" required placeholder="Address or neighbourhood"
+                                <label for="modal-target-date" class="block text-xs font-bold text-slate-800 mb-1">Target Cleaning Date</label>
+                                <input id="modal-target-date" type="date"
                                        class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0F417B]">
                             </div>
                             <div>
@@ -1015,8 +1043,28 @@
                 }
             };
             let latestQuote = null;
+            let latestPhotoBase64 = null;
+            let latestPhotoFilename = 'trap.jpg';
             let previewObjectUrl = null;
             let checklistTimers = [];
+
+            // Prevent selecting past dates in target date pickers
+            const todayIso = new Date().toLocaleDateString('en-CA');
+            ['modal-target-date', 'quote-target-date'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.min = todayIso;
+            });
+
+            const blobToBase64 = (blob) => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const result = String(reader.result || '');
+                    const commaIdx = result.indexOf(',');
+                    resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+                };
+                reader.onerror = () => reject(new Error('Failed to read image data'));
+                reader.readAsDataURL(blob);
+            });
 
             // 1. Mobile Menu Drawer
             const mobileMenuButton = document.getElementById('mobile-menu-button');
@@ -1160,6 +1208,8 @@
                     if (!file) return;
 
                     latestQuote = null;
+                    latestPhotoBase64 = null;
+                    latestPhotoFilename = (file.name ? file.name.replace(/\.[^.]+$/, '') : 'trap') + '.jpg';
                     if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
                     previewObjectUrl = URL.createObjectURL(file);
 
@@ -1178,6 +1228,7 @@
 
                     try {
                         const compressedBlob = await compressImageToJpeg(file);
+                        latestPhotoBase64 = await blobToBase64(compressedBlob).catch(() => null);
                         const formData = new FormData();
                         formData.append('photo', compressedBlob, 'trap.jpg');
 
@@ -1298,6 +1349,7 @@
                     const phone = document.getElementById('modal-phone').value.trim();
                     const email = document.getElementById('modal-email').value.trim();
                     const location = document.getElementById('modal-location').value.trim();
+                    const targetDate = (document.getElementById('modal-target-date')?.value || '').trim();
                     const windowPref = document.getElementById('modal-window').value;
 
                     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -1327,7 +1379,11 @@
                             phone,
                             location,
                             window: windowPref,
-                            notes: `[Modal Instant Photo Quote: ${quoteSummary}]`
+                            targetDate,
+                            notes: `[Modal Instant Photo Quote: ${quoteSummary}]`,
+                            photoBase64: latestPhotoBase64,
+                            photoMimeType: latestPhotoBase64 ? 'image/jpeg' : null,
+                            photoFilename: latestPhotoBase64 ? latestPhotoFilename : null
                         });
 
                         modalBookingForm.classList.add('hidden');
@@ -1423,6 +1479,8 @@
                     const phone = document.getElementById('quote-phone').value.trim();
                     const serviceNeeded = document.getElementById('quote-service').value.trim();
                     const location = document.getElementById('quote-location').value.trim();
+                    const targetDate = (document.getElementById('quote-target-date')?.value || '').trim();
+                    const windowPref = document.getElementById('quote-window')?.value || '';
                     const notes = document.getElementById('quote-notes').value.trim();
                     const segmentVal = segSelect ? segSelect.value : 'independent';
 
@@ -1460,6 +1518,8 @@
                             email,
                             phone,
                             location,
+                            window: windowPref,
+                            targetDate,
                             notes: combinedNotes
                         });
 
