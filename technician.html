@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calgary Wastewater — Route &amp; Manifests</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&family=Google+Sans+Flex:wght@300;350;400;500;700&family=Google+Sans+Code:wght@300;400;500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --surface:#fdfcfc; --surface-dim:#f6f4f4; --surface-high:#eeebeb;
+  --on-surface:#1b1c1d; --on-variant:#444746;
+  --primary:#4fa0ff; --primary-container:#dcf1ff; --highlight:#cfe8ff;
+  --outline:#747775; --stroke:#dcdfe5;
+  --positive:#146c2e; --positive-surface:#c4eed0;
+  --warning:#b06a00; --warning-surface:#ffe7b8;
+  --negative:#b3261e; --negative-surface:#ffcdd2;
+  --ff-sans:"Google Sans","Roboto",sans-serif;
+  --ff-flex:"Google Sans Flex","Google Sans","Roboto",sans-serif;
+  --ff-mono:"Google Sans Code","SF Mono","Roboto Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --surface:#0f0f0f; --surface-dim:#171717; --surface-high:#222;
+  --on-surface:#fff; --on-variant:#c4c7c5;
+  --primary:#326ef3; --primary-container:#192967; --highlight:#1f3b9b;
+  --outline:#9a9b9c; --stroke:#2d2f38;
+  --positive:#6dd58c; --positive-surface:#1f3025;
+  --warning:#fcbd00; --warning-surface:#3a2e00;
+  --negative:#f2b8b5; --negative-surface:#381a21;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{font-family:var(--ff-sans);background:var(--surface);color:var(--on-surface);font-size:14px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:8px 20px 48px}
+
+/* Header matching compliance dashboard */
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 0 16px}
+h1{font-family:var(--ff-flex);font-size:26px;font-weight:450;line-height:30px}
+.sub{color:var(--on-variant);font-size:13px;margin-top:4px}
+
+.btn{font-family:var(--ff-sans);font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:none;border-radius:999px;background:var(--primary-container);color:var(--on-surface);cursor:pointer;transition:filter .2s;text-decoration:none}
+.btn:hover{filter:brightness(.95)} .btn:active{filter:brightness(.9)}
+.btn.primary{background:var(--primary);color:#fff;font-weight:500}
+.btn.secondary{background:var(--surface-dim);color:var(--on-surface);border:1px solid var(--stroke)}
+.btn.sent{background:var(--positive-surface);color:var(--positive);border:1px solid transparent;font-weight:500}
+.btn.small{height:34px;font-size:13px;padding:0 14px}
+.btn.icon-btn{width:34px;height:34px;padding:0;font-size:14px}
+.text-link{background:none;border:none;color:var(--primary);font-family:var(--ff-sans);font-size:12.5px;font-weight:500;cursor:pointer;padding:4px 8px;border-radius:8px}
+.text-link:hover{background:var(--primary-container)}
+
+/* 3-Column Day HUD matching compliance dashboard */
+.hud{display:flex;flex-wrap:wrap;border-top:1px solid var(--stroke);border-bottom:1px solid var(--stroke);padding:12px 0;margin:4px 0 20px}
+.hud-item{flex:1 1 140px;min-width:110px;padding:6px 12px;text-align:center;position:relative}
+.hud-item+.hud-item:before{content:"";position:absolute;left:0;top:25%;height:50%;width:1px;background:var(--stroke)}
+.hud-label{font-size:11px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--on-variant)}
+.hud-value{font-size:20px;font-weight:600;margin-top:2px}
+.hud-value.ok{color:var(--positive)}
+.hud-value.warn{color:var(--warning)}
+.mono{font-family:var(--ff-mono);font-weight:400}
+.muted{color:var(--on-variant);font-size:13px}
+
+/* Cards matching compliance dashboard */
+.card{background:var(--surface-dim);border-radius:24px;padding:20px 24px;margin-bottom:20px}
+.card.requests{background:var(--warning-surface)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-head h2{font-family:var(--ff-flex);font-size:16px;font-weight:500}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--positive-surface);color:var(--positive)}
+.pill.warn{background:var(--surface);color:var(--warning)}
+
+/* Ticket rows */
+.item-list{display:flex;flex-direction:column;gap:10px}
+.ticket{background:var(--surface);border:1px solid var(--stroke);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;transition:background .15s}
+.ticket.clickable{cursor:pointer}
+.ticket.clickable:hover{background:var(--highlight)}
+.ticket.done{opacity:.76}
+.tk-main{min-width:0;flex:1}
+.tk-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.tk-tag{font-family:var(--ff-mono);font-size:11.5px;background:var(--surface-dim);color:var(--on-variant);padding:2px 8px;border-radius:6px;border:1px solid var(--stroke)}
+.tk-win{font-size:12px;color:var(--on-variant);font-weight:500}
+.tk-title{font-size:15px;font-weight:600;line-height:1.3}
+.tk-sub{font-size:13px;color:var(--on-variant);margin-top:2px}
+.tk-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.row-link{display:inline-flex;align-items:center;gap:4px;color:var(--primary);font-weight:500;font-size:13px;white-space:nowrap;padding-left:4px}
+
+/* Modals matching compliance dashboard */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-overlay.open{display:flex}
+.sheet{background:var(--surface);border-radius:28px;max-width:580px;width:100%;max-height:92vh;overflow-y:auto;padding:26px 26px 20px}
+.sheet.compact{max-width:460px}
+.rep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--stroke)}
+.rep-head h3{font-family:var(--ff-flex);font-size:22px;font-weight:600;line-height:1.2;margin-top:4px}
+.rep-head p{color:var(--on-variant);font-size:13px;margin-top:2px}
+
+.access-box{background:var(--primary-container);border-radius:16px;padding:12px 16px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.access-box .label{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--on-variant)}
+.access-box p{font-size:13.5px;font-weight:500;margin-top:2px}
+.access-spec{font-family:var(--ff-mono);font-size:12px;color:var(--on-variant);margin-top:4px}
+
+.form-stack{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--on-variant);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.field-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.field-top label{margin-bottom:0}
+.field input,.field select,.field textarea{width:100%;font-family:var(--ff-sans);font-size:14px;padding:11px 14px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface-dim);color:var(--on-surface)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary)}
+
+.fog-row{display:flex;align-items:center;gap:10px}
+.fog-row input{width:110px;font-family:var(--ff-mono);font-size:18px;font-weight:600;text-align:center}
+.bylaw-pill{flex:1;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:500;background:var(--surface-dim);border:1px solid var(--stroke);color:var(--on-variant)}
+.bylaw-pill.ok{background:var(--positive-surface);color:var(--positive);border-color:transparent}
+.bylaw-pill.warn{background:var(--warning-surface);color:var(--warning);border-color:transparent}
+.bylaw-pill.bad{background:var(--negative-surface);color:var(--negative);border-color:transparent}
+
+/* 1-Tap Sludge Judge Quick Chips */
+.quick-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.q-chip{font-family:var(--ff-mono);font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--stroke);background:var(--surface);color:var(--on-surface);cursor:pointer;transition:all .15s}
+.q-chip:hover{background:var(--highlight);border-color:var(--primary)}
+
+/* 3-Photo Grid with Real Camera Previews */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.photo-slot{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border-radius:16px;border:1.5px dashed var(--outline);background:var(--surface-dim);color:var(--on-surface);cursor:pointer;font-family:var(--ff-sans);text-align:center;overflow:hidden;transition:all .15s}
+.photo-slot:hover{background:var(--highlight)}
+.photo-slot.attached{border-style:solid;border-color:var(--positive);padding:0}
+.photo-slot img.thumb{width:100%;height:100%;object-fit:cover;display:block}
+.photo-slot .slot-badge{position:absolute;left:6px;bottom:6px;right:6px;background:rgba(15,23,42,.82);color:#fff;font-size:11px;font-weight:500;padding:3px 6px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-slot .clear-photo{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.photo-slot .ico{font-size:20px}
+.photo-slot .title{font-size:12px;font-weight:600;line-height:1.2}
+.photo-slot .status-txt{font-size:11px;color:var(--on-variant)}
+.photo-tools{display:flex;justify-content:flex-end;margin-top:6px}
+
+/* Touch Signature Pad */
+.sig-wrap{position:relative;background:#fff;border:1px solid var(--stroke);border-radius:14px;overflow:hidden}
+#sigCanvas{width:100%;height:86px;display:block;touch-action:none;cursor:crosshair}
+.sig-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12.5px;pointer-events:none}
+.sig-actions{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--stroke);flex-wrap:wrap}
+
+.page-foot{display:flex;justify-content:center;padding-top:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--on-surface);color:var(--surface);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;display:inline-flex;align-items:center;gap:10px;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast-btn{background:var(--primary);color:#fff;border:none;border-radius:999px;padding:4px 12px;font-family:var(--ff-sans);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+
+@media (max-width:540px){
+  .two-col{grid-template-columns:1fr}
+  .hud-item+.hud-item:before{display:none}
+  .ticket{flex-direction:column;align-items:stretch}
+  .tk-actions{justify-content:flex-start;padding-top:6px;border-top:1px solid var(--stroke)}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+
+  <!-- Header matching compliance dashboard -->
+  <header>
+    <div>
+      <h1>Route &amp; Field Manifests</h1>
+      <p class="sub">Powered by Calgary Wastewater • <span id="syncStatusText">Syncing live route...</span></p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="syncBtn" onclick="syncRouteFromServer(true)" class="btn secondary">↻ Sync</button>
+      <button type="button" onclick="openNewJobModal()" class="btn primary">+ Quick Job</button>
+    </div>
+  </header>
+
+  <!-- 3-Column Day KPI HUD -->
+  <section class="hud">
+    <div class="hud-item">
+      <div class="hud-label">Stops Remaining</div>
+      <div class="hud-value mono" id="statStopsLeft">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">Completed Today</div>
+      <div class="hud-value mono ok" id="statCompleted">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">Portal Requests</div>
+      <div class="hud-value mono warn" id="statRequests">0</div>
+    </div>
+  </section>
+
+  <!-- Incoming Client Portal Requests -->
+  <section id="requestsSection" class="card requests">
+    <div class="card-head">
+      <h2>Incoming Client Portal Requests</h2>
+      <span class="pill warn" id="reqBadge">0 waiting</span>
+    </div>
+    <div id="requestsList" class="item-list"></div>
+  </section>
+
+  <!-- Today's Service Tickets -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Today's Service Tickets</h2>
+        <span class="muted">Tap a stop to log pump-out</span>
+      </div>
+      <button type="button" id="batchRemindBtn" onclick="sendBatchReminders()" class="btn small secondary">💬 Remind All Pending</button>
+    </div>
+    <div id="routeList" class="item-list"></div>
+  </section>
+
+  <div class="page-foot">
+    <button type="button" class="text-link" onclick="resetDemoState()">Reset Demo Route</button>
+  </div>
+
+</div>
+
+<!-- ==========================================
+     TICKET EXECUTION / MANIFEST SHEET
+     ========================================== -->
+<div id="ticketModal" class="modal-overlay" onclick="if(event.target===this)closeTicketModal()">
+  <div class="sheet">
+    <div class="rep-head">
+      <div>
+        <div class="tk-meta">
+          <span class="tk-tag" id="mManifest">MF-0000</span>
+          <span class="tk-win" id="mWindow">--</span>
+        </div>
+        <h3 id="mClient">Restaurant Name</h3>
+        <p id="mAddress">Address</p>
+      </div>
+      <button type="button" onclick="closeTicketModal()" class="btn small secondary" aria-label="Close">✕</button>
+    </div>
+
+    <div class="access-box">
+      <div style="flex:1;min-width:200px">
+        <div class="label">Trap &amp; Access Notes</div>
+        <p id="mAccessNote">--</p>
+        <div class="access-spec" id="mTrapSpec">Trap Depth: 24 in</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="mTrapPhotoBtn" href="#" target="_blank" rel="noopener" class="btn small secondary" style="display:none">📷 Trap Photo</a>
+        <a id="mCallBtn" href="#" class="btn small secondary">📞 Call</a>
+        <a id="mMapBtn" href="#" target="_blank" rel="noopener" class="btn small secondary">📍 Map</a>
+      </div>
+    </div>
+
+    <form id="manifestForm" onsubmit="completeTicket(event)" class="form-stack">
+      <div class="field">
+        <div class="field-top">
+          <label>1. Arrival FOG Depth (Inches)</label>
+          <span class="mono muted" id="mFogCalc">--</span>
+        </div>
+        <div class="fog-row">
+          <input type="number" step="0.1" min="0" max="48" id="mFogInput" oninput="updateFogPreview()" required placeholder="0.0">
+          <div id="mBylawAlert" class="bylaw-pill">Tap a reading or type inches</div>
+        </div>
+        <div class="quick-chips">
+          <button type="button" class="q-chip" onclick="setFogValue(3.0)">3.0"</button>
+          <button type="button" class="q-chip" onclick="setFogValue(4.0)">4.0"</button>
+          <button type="button" class="q-chip" onclick="setFogValue(5.0)">5.0"</button>
+          <button type="button" class="q-chip" onclick="setFogValue(6.0)">6.0"</button>
+          <button type="button" class="q-chip" onclick="nudgeFogValue(0.5)">+0.5"</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2. Visual Evidence Photos (Tap to Capture / Upload)</label>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoFile(event)">
+        <div class="photo-grid" id="photoGrid"></div>
+        <div class="photo-tools">
+          <button type="button" class="text-link" onclick="fillDemoPhotos()">Fill sample photos (desktop preview)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>3. Next Service Due</label>
+          <select id="mNextDays">
+            <option value="30">In 30 Days (Standard)</option>
+            <option value="21">In 21 Days (High Volume)</option>
+            <option value="14">In 14 Days (Heavy FOG)</option>
+            <option value="60">In 60 Days (Low Volume)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trap Inspection</label>
+          <select id="mCondition">
+            <option value="Baffles, lid seal, piping: OK">Baffles &amp; Lid OK</option>
+            <option value="Lid gasket replaced">Lid Gasket Replaced</option>
+            <option value="Baffle wear noted — monitor">Baffle Wear Noted</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>4. Service Notes (Published to Client Report)</label>
+        <textarea id="mNotes" rows="2" placeholder="Full pump-out, trap cleaned and returned to service."></textarea>
+      </div>
+
+      <div class="field">
+        <label>5. Operator Sign-Off</label>
+        <div class="sig-wrap">
+          <canvas id="sigCanvas"></canvas>
+          <span class="sig-hint" id="sigHint">Sign with finger or tap Quick Stamp →</span>
+        </div>
+        <div class="sig-actions">
+          <button type="button" class="text-link" onclick="clearSignature()">Clear</button>
+          <button type="button" class="btn small secondary" onclick="stampSavedSignature()">✍️ 1-Tap Saved Signature</button>
+        </div>
+      </div>
+
+      <div class="sheet-foot">
+        <button type="button" onclick="closeTicketModal()" class="btn small secondary">Cancel</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="mCompleteTextBtn" onclick="completeAndText(event)" class="btn secondary">✓ Complete &amp; Text Receipt</button>
+          <button type="submit" class="btn primary" id="mSubmitBtn">✓ Complete &amp; Publish</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==========================================
+     ADD QUICK WALK-IN / PHONE JOB MODAL
+     ========================================== -->
+<div id="newJobModal" class="modal-overlay" onclick="if(event.target===this)closeNewJobModal()">
+  <div class="sheet">
+    <div class="rep-head">
+      <div>
+        <h3>Add Job to Route</h3>
+        <p>Log a phone-in or walk-in pump-out</p>
+      </div>
+      <button type="button" onclick="closeNewJobModal()" class="btn small secondary">✕</button>
+    </div>
+    <form onsubmit="addQuickJob(event)" class="form-stack">
+      <div class="field">
+        <label>Restaurant / Client Name</label>
+        <input type="text" id="njClient" required placeholder="e.g., Bow Valley Kitchen">
+      </div>
+      <div class="field">
+        <label>Service Address</label>
+        <input type="text" id="njAddress" required placeholder="e.g., 410 10 Ave SW, Calgary">
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Kitchen Contact Name</label>
+          <input type="text" id="njContact" placeholder="e.g., Alex">
+        </div>
+        <div class="field">
+          <label>Manager Cell (SMS)</label>
+          <input type="tel" id="njPhone" placeholder="e.g., (403) 555-0199">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Kitchen Window</label>
+          <select id="njWindow">
+            <option>Pre-Prep (Before 8 AM)</option>
+            <option>Afternoon (2–5 PM)</option>
+            <option>Post-Close (After 10 PM)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trap Depth (Inches)</label>
+          <input type="number" id="njDepth" value="24" min="10" max="60" class="mono">
+        </div>
+      </div>
+      <div class="field">
+        <label>Access / Gate Note</label>
+        <input type="text" id="njNote" placeholder="e.g., Back alley door unlocked">
+      </div>
+      <div class="sheet-foot">
+        <button type="button" onclick="closeNewJobModal()" class="btn small secondary">Cancel</button>
+        <button type="submit" class="btn primary">Add to Route</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==========================================
+     OUTGOING SMS PREVIEW & CONFIRM MODAL
+     ========================================== -->
+<div id="smsModal" class="modal-overlay" onclick="if(event.target===this)closeSmsModal()">
+  <div class="sheet compact">
+    <div class="rep-head">
+      <div>
+        <div class="tk-meta">
+          <span class="pill ok" id="smsStageBadge">Appointment Reminder</span>
+        </div>
+        <h3 id="smsRecipientTitle">Restaurant Name</h3>
+        <p id="smsRecipientPhone">Contact • Phone</p>
+      </div>
+      <button type="button" onclick="closeSmsModal()" class="btn small secondary" aria-label="Close">✕</button>
+    </div>
+
+    <div class="form-stack">
+      <div class="field" id="smsEtaWrap" style="display:none">
+        <label>Quick ETA Adjustment</label>
+        <div class="quick-chips" style="margin-top:0">
+          <button type="button" class="q-chip" onclick="setSmsEta(10)">~10 mins</button>
+          <button type="button" class="q-chip" onclick="setSmsEta(15)">~15 mins</button>
+          <button type="button" class="q-chip" onclick="setSmsEta(20)">~20 mins</button>
+          <button type="button" class="q-chip" onclick="setSmsEta(30)">~30 mins</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label>Message Preview (Editable)</label>
+          <span class="muted" style="font-size:11.5px" id="smsBatchNote"></span>
+        </div>
+        <textarea id="smsBodyInput" rows="4"></textarea>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <button type="button" onclick="closeSmsModal()" class="btn small secondary">Cancel</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" onclick="copySmsOnly()" class="btn small secondary">📋 Copy Text</button>
+        <button type="button" onclick="confirmAndSendSms()" class="btn primary">Send SMS ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://cwsc-api.calgarywastewater.workers.dev';
+const STORAGE_KEY = 'calgary_wastewater_route_v2';
+const TECH_KEY_STORAGE = 'cwsc_tech_key';
+
+function getTechHeaders() {
+  const headers = { 'Content-Type': 'application/json' };
+  const key = localStorage.getItem(TECH_KEY_STORAGE) || '';
+  if (key) headers['X-Tech-Key'] = key;
+  return headers;
+}
+
+function makeManifestId() {
+  const d = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `MF-${d}-${rand}`;
+}
+
+const DEFAULT_REQUESTS = [
+  {
+    id: 'req1',
+    client: 'Acme Corp',
+    contact: 'Jordan Lee',
+    phone: '(403) 555-0142',
+    address: '123 8 Ave SW, Calgary',
+    window: 'Pre-Prep (Before 8:00 AM)',
+    requestedDate: 'Today',
+    trapDepth: 24,
+    note: 'Alley gate code #4412, ask for Jordan'
+  }
+];
+
+const DEFAULT_TICKETS = [
+  {
+    id: 'tk101',
+    manifest: 'MF-2026487',
+    client: 'Kensington Noodle Bar',
+    contact: 'Mei Lin',
+    phone: '(403) 555-0188',
+    address: '1134 Kensington Rd NW, Calgary',
+    window: 'Afternoon (2:00 – 5:00 PM)',
+    trapDepth: 24,
+    accessNote: 'Indoor floor trap under dish pit. Lockbox on rear door: 1984.',
+    status: 'pending',
+    remindedSent: false,
+    enRouteSent: false,
+    receiptSent: false,
+    fogInches: null,
+    nextDays: 30,
+    condition: 'Baffles, lid seal, piping: OK',
+    notes: '',
+    photos: {},
+    hasSig: false
+  },
+  {
+    id: 'tk102',
+    manifest: 'MF-2026488',
+    client: '17th Ave Burger Co.',
+    contact: 'Devon Brooks',
+    phone: '(403) 555-0193',
+    address: '722 17 Ave SW, Calgary',
+    window: 'Post-Close (After 10:00 PM)',
+    trapDepth: 30,
+    accessNote: '500 gal outdoor interceptor behind dumpster enclosure.',
+    status: 'pending',
+    remindedSent: false,
+    enRouteSent: false,
+    receiptSent: false,
+    fogInches: null,
+    nextDays: 21,
+    condition: 'Baffles, lid seal, piping: OK',
+    notes: '',
+    photos: {},
+    hasSig: false
+  },
+  {
+    id: 'tk100',
+    manifest: 'MF-2026486',
+    client: 'Bridgeland Bistro',
+    contact: 'Samira Patel',
+    phone: '(403) 555-0164',
+    address: '915 General Ave NE, Calgary',
+    window: 'Pre-Prep (Before 8:00 AM)',
+    trapDepth: 24,
+    accessNote: 'Side loading bay unlocked at 6:00 AM.',
+    status: 'done',
+    remindedSent: true,
+    enRouteSent: true,
+    receiptSent: true,
+    fogInches: 4.1,
+    nextDays: 30,
+    condition: 'Baffles, lid seal, piping: OK',
+    notes: 'Full pump-out completed. Baffles and lid gasket in good shape.',
+    photos: {},
+    hasSig: true
+  }
+];
+
+let portalRequests = [];
+let routeTickets = [];
+let activeTicketId = null;
+let currentPhotos = {};
+let pendingSlotName = null;
+let hasSignature = false;
+let pendingSmsContext = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mapUrl = addr => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.portalRequests) && Array.isArray(parsed.routeTickets)) {
+        portalRequests = parsed.portalRequests;
+        routeTickets = parsed.routeTickets;
+        return;
+      }
+    }
+  } catch (e) {}
+  portalRequests = JSON.parse(JSON.stringify(DEFAULT_REQUESTS));
+  routeTickets = JSON.parse(JSON.stringify(DEFAULT_TICKETS));
+}
+
+function saveState() {
+  try {
+    const slimTickets = routeTickets.map(t => ({ ...t, photos: {} }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ portalRequests, routeTickets: slimTickets }));
+  } catch (e) {}
+}
+
+async function syncRouteFromServer(manual = false) {
+  const statusEl = $('syncStatusText');
+  const syncBtn = $('syncBtn');
+  if (statusEl) statusEl.textContent = 'Syncing live route...';
+  if (syncBtn) syncBtn.disabled = true;
+
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(`${API_URL}/route`, {
+      method: 'GET',
+      headers: getTechHeaders(),
+      signal: controller.signal
+    });
+    clearTimeout(tid);
+
+    if (res.status === 401) {
+      const entered = prompt('Enter CWSC Operator Key (TECH_KEY) to sync live route:');
+      if (entered) {
+        localStorage.setItem(TECH_KEY_STORAGE, entered.trim());
+        return syncRouteFromServer(manual);
+      }
+      if (statusEl) statusEl.textContent = 'Auth required (offline cache)';
+      return;
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    // Preserve local SMS flags across refreshes
+    const prevById = new Map(routeTickets.map(t => [t.id, t]));
+    portalRequests = Array.isArray(data.portalRequests) ? data.portalRequests : [];
+    routeTickets = (Array.isArray(data.routeTickets) ? data.routeTickets : []).map(t => {
+      const prev = prevById.get(t.id);
+      return prev ? {
+        ...t,
+        remindedSent: prev.remindedSent || t.remindedSent,
+        enRouteSent: prev.enRouteSent || t.enRouteSent,
+        receiptSent: prev.receiptSent || t.receiptSent,
+        fogInches: prev.fogInches !== null ? prev.fogInches : t.fogInches,
+        notes: prev.notes || t.notes
+      } : t;
+    });
+
+    saveState();
+    renderAll();
+    const nowTime = new Date().toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    if (statusEl) statusEl.textContent = `Live • Synced ${nowTime}`;
+    if (manual) showToast('✓ Live route synced from Airtable');
+  } catch (err) {
+    console.error('Route sync error:', err);
+    if (statusEl) statusEl.textContent = 'Offline cache';
+    if (manual) showToast('Offline — showing cached route');
+  } finally {
+    if (syncBtn) syncBtn.disabled = false;
+  }
+}
+
+function resetDemoState() {
+  localStorage.removeItem(STORAGE_KEY);
+  loadState();
+  renderAll();
+  showToast('Route reset to sample stops');
+}
+
+function showToast(msg, actionLabel = null, onAction = null) {
+  const t = $('toast');
+  t.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  t.appendChild(span);
+
+  if (actionLabel && typeof onAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-btn';
+    btn.textContent = actionLabel;
+    btn.onclick = () => {
+      t.classList.remove('show');
+      onAction();
+    };
+    t.appendChild(btn);
+  }
+
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), actionLabel ? 5500 : 3200);
+}
+
+// ---------- 3-Stage Kitchen SMS Helper ----------
+function composeKitchenSMS(tk, stage, etaMins = 20) {
+  const firstName = (tk.contact || 'there').split(' ')[0];
+  if (stage === 'remind') {
+    return `Hi ${firstName}, reminder that Calgary Wastewater is scheduled to service ${tk.client}'s grease trap (${tk.window}). Please make sure alley & trap access is clear!`;
+  }
+  if (stage === 'enroute') {
+    return `Hi ${firstName}, it's your Calgary Wastewater tech—I'm wrapping up my previous stop and heading to ${tk.client} now (~${etaMins} mins away).`;
+  }
+  const pct = tk.fogInches !== null ? Math.round((tk.fogInches / tk.trapDepth) * 100) : 0;
+  const statusWord = pct >= 25 ? 'Exceeded 25% Limit' : 'Compliant (<25%)';
+  return `All done at ${tk.client}! Manifest #${tk.manifest} is logged (Arrival FOG: ${pct}% — ${statusWord}). Your before/after photos & compliance report are live in your Calgary Wastewater portal.`;
+}
+
+function triggerKitchenSMS(tkId, stage, batchIds = null) {
+  const tk = routeTickets.find(t => t.id === tkId);
+  if (!tk) return;
+
+  pendingSmsContext = { tkId, stage, batchIds };
+
+  const labels = {
+    remind: 'Appointment Reminder',
+    enroute: 'On My Way ETA',
+    complete: 'Service Completed Receipt'
+  };
+  $('smsStageBadge').textContent = labels[stage] || 'Kitchen Message';
+  $('smsRecipientTitle').textContent = tk.client;
+  $('smsRecipientPhone').textContent = `${tk.contact || 'Kitchen Manager'} • ${tk.phone || 'No phone on file'}`;
+  $('smsEtaWrap').style.display = stage === 'enroute' ? '' : 'none';
+  $('smsBatchNote').textContent = batchIds && batchIds.length > 1 ? `+${batchIds.length - 1} other pending stops will be marked reminded` : '';
+  $('smsBodyInput').value = composeKitchenSMS(tk, stage, 20);
+  $('smsModal').classList.add('open');
+}
+
+function setSmsEta(mins) {
+  if (!pendingSmsContext) return;
+  const tk = routeTickets.find(t => t.id === pendingSmsContext.tkId);
+  if (!tk) return;
+  $('smsBodyInput').value = composeKitchenSMS(tk, 'enroute', mins);
+}
+
+function closeSmsModal() {
+  $('smsModal').classList.remove('open');
+  pendingSmsContext = null;
+}
+
+function markSmsSentState(ctx) {
+  const tk = routeTickets.find(t => t.id === ctx.tkId);
+  if (!tk) return;
+  if (ctx.stage === 'remind') {
+    tk.remindedSent = true;
+    if (Array.isArray(ctx.batchIds)) {
+      ctx.batchIds.forEach(id => {
+        const item = routeTickets.find(t => t.id === id);
+        if (item) item.remindedSent = true;
+      });
+    }
+  }
+  if (ctx.stage === 'enroute') tk.enRouteSent = true;
+  if (ctx.stage === 'complete') tk.receiptSent = true;
+  saveState();
+  renderAll();
+}
+
+function copySmsOnly() {
+  if (!pendingSmsContext) return;
+  const body = $('smsBodyInput').value.trim();
+  const tk = routeTickets.find(t => t.id === pendingSmsContext.tkId);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(body).catch(() => {});
+  }
+  markSmsSentState(pendingSmsContext);
+  closeSmsModal();
+  showToast(`📋 Copied message for ${tk ? tk.client : 'kitchen'}`);
+}
+
+function confirmAndSendSms() {
+  if (!pendingSmsContext) return;
+  const ctx = pendingSmsContext;
+  const tk = routeTickets.find(t => t.id === ctx.tkId);
+  if (!tk) return;
+
+  const body = $('smsBodyInput').value.trim();
+  const cleanPhone = (tk.phone || '').replace(/[^\d+]/g, '');
+
+  markSmsSentState(ctx);
+  closeSmsModal();
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(body).catch(() => {});
+  }
+
+  if (cleanPhone) {
+    const sep = /iPad|iPhone|iPod/.test(navigator.userAgent) ? '&' : '?';
+    window.location.href = `sms:${cleanPhone}${sep}body=${encodeURIComponent(body)}`;
+    showToast(`💬 Opening SMS to ${tk.contact || tk.client}`);
+  } else {
+    showToast(`📋 Message copied (no phone on file for ${tk.client})`);
+  }
+}
+
+function sendBatchReminders() {
+  const unreminded = routeTickets.filter(t => t.status === 'pending' && !t.remindedSent);
+  if (!unreminded.length) {
+    showToast('✓ All pending stops have already been reminded');
+    return;
+  }
+  triggerKitchenSMS(unreminded[0].id, 'remind', unreminded.map(t => t.id));
+}
+
+function renderAll() {
+  const pending = routeTickets.filter(t => t.status === 'pending');
+  const done = routeTickets.filter(t => t.status === 'done');
+
+  $('statStopsLeft').textContent = pending.length;
+  $('statCompleted').textContent = done.length;
+  $('statRequests').textContent = portalRequests.length;
+  $('reqBadge').textContent = `${portalRequests.length} waiting`;
+
+  const unremindedCount = pending.filter(t => !t.remindedSent).length;
+  const batchBtn = $('batchRemindBtn');
+  if (batchBtn) {
+    batchBtn.style.display = pending.length ? '' : 'none';
+    batchBtn.textContent = unremindedCount > 0 ? `💬 Remind Pending (${unremindedCount})` : '✓ All Reminded';
+    batchBtn.className = unremindedCount > 0 ? 'btn small secondary' : 'btn small sent';
+  }
+
+  // Render incoming client portal requests
+  const reqSec = $('requestsSection');
+  const reqList = $('requestsList');
+  if (!portalRequests.length) {
+    reqSec.style.display = 'none';
+  } else {
+    reqSec.style.display = '';
+    reqList.innerHTML = portalRequests.map(r => `
+      <div class="ticket">
+        <div class="tk-main">
+          <div class="tk-meta">
+            <span class="tk-win">${esc(r.requestedDate)} • ${esc(r.window)}</span>
+          </div>
+          <div class="tk-title">${esc(r.client)} <span class="muted" style="font-weight:400">(${esc(r.contact)})</span></div>
+          <div class="tk-sub">${esc(r.address)} — "${esc(r.note)}"</div>
+        </div>
+        <div class="tk-actions">
+          <button type="button" onclick="acceptRequest('${r.id}')" class="btn small primary">+ Add to Route</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Render today's route tickets
+  const rList = $('routeList');
+  if (!routeTickets.length) {
+    rList.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0">No tickets on today's route.</div>`;
+    return;
+  }
+
+  const ordered = [...pending, ...done];
+  rList.innerHTML = ordered.map((tk, idx) => {
+    const isDone = tk.status === 'done';
+    const pct = tk.fogInches !== null ? Math.round((tk.fogInches / tk.trapDepth) * 100) : null;
+    const canMoveDown = !isDone && idx < pending.length - 1;
+
+    return `
+      <div class="ticket clickable ${isDone ? 'done' : ''}" onclick="openTicketModal('${tk.id}')">
+        <div class="tk-main">
+          <div class="tk-meta">
+            <span class="tk-tag">${esc(tk.manifest)}</span>
+            ${isDone
+              ? `<span class="pill ok">✓ Done • ${tk.fogInches} in (${pct}%)</span>`
+              : tk.enRouteSent
+                ? `<span class="pill ok">🚚 En Route</span>`
+                : `<span class="tk-win">${esc(tk.window)}</span>`
+            }
+          </div>
+          <div class="tk-title">${esc(tk.client)}</div>
+          <div class="tk-sub">${esc(tk.address)} • ${esc(tk.contact)}</div>
+        </div>
+        <div class="tk-actions" onclick="event.stopPropagation()">
+          ${!isDone ? `
+            <button type="button" class="btn small ${tk.remindedSent ? 'sent' : 'secondary'}" onclick="triggerKitchenSMS('${tk.id}', 'remind')" title="Preview appointment reminder SMS">
+              ${tk.remindedSent ? '✓ Reminded' : '💬 Remind'}
+            </button>
+            <button type="button" class="btn small ${tk.enRouteSent ? 'sent' : 'secondary'}" onclick="triggerKitchenSMS('${tk.id}', 'enroute')" title="Preview On My Way ETA SMS">
+              ${tk.enRouteSent ? '✓ En Route' : '🚚 On My Way'}
+            </button>
+            <a class="btn icon-btn secondary" href="${mapUrl(tk.address)}" target="_blank" rel="noopener" title="Open in Maps">📍</a>
+            ${canMoveDown ? `<button type="button" class="btn icon-btn secondary" onclick="deferStop('${tk.id}')" title="Move stop down">↓</button>` : ''}
+            <span class="row-link" style="cursor:pointer" onclick="openTicketModal('${tk.id}')">Log ›</span>
+          ` : `
+            <button type="button" class="btn small ${tk.receiptSent ? 'sent' : 'secondary'}" onclick="triggerKitchenSMS('${tk.id}', 'complete')" title="Preview completion receipt SMS">
+              ${tk.receiptSent ? '✓ Receipt Sent' : '💬 Text Receipt'}
+            </button>
+            <span class="row-link" style="cursor:pointer" onclick="openTicketModal('${tk.id}')">Edit ›</span>
+          `}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deferStop(tkId) {
+  const pending = routeTickets.filter(t => t.status === 'pending');
+  const done = routeTickets.filter(t => t.status === 'done');
+  const idx = pending.findIndex(t => t.id === tkId);
+  if (idx === -1 || idx >= pending.length - 1) return;
+  [pending[idx], pending[idx + 1]] = [pending[idx + 1], pending[idx]];
+  routeTickets = [...pending, ...done];
+  saveState();
+  renderAll();
+  showToast('Stop moved down on route');
+}
+
+async function acceptRequest(reqId) {
+  const idx = portalRequests.findIndex(r => r.id === reqId);
+  if (idx === -1) return;
+  const req = portalRequests.splice(idx, 1)[0];
+  const isAirtableId = /^rec[a-zA-Z0-9]{14}$/.test(req.id);
+
+  routeTickets.unshift({
+    id: isAirtableId ? req.id : 'tk' + Date.now(),
+    requestRecordId: isAirtableId ? req.id : null,
+    clientProfileId: req.clientProfileId || null,
+    manifest: isAirtableId ? `MF-${req.id.slice(-6).toUpperCase()}` : makeManifestId(),
+    client: req.client,
+    contact: req.contact,
+    phone: req.phone || '',
+    email: req.email || '',
+    address: req.address,
+    window: req.window,
+    trapDepth: req.trapDepth || 24,
+    accessNote: req.note,
+    trapPhotoUrl: req.trapPhotoUrl || '',
+    status: 'pending',
+    remindedSent: false,
+    enRouteSent: false,
+    receiptSent: false,
+    fogInches: null,
+    nextDays: 30,
+    condition: 'Baffles, lid seal, piping: OK',
+    notes: '',
+    photos: {},
+    hasSig: false
+  });
+
+  saveState();
+  renderAll();
+  showToast(`✓ Added ${req.client} to Today's Route`);
+
+  if (isAirtableId) {
+    try {
+      const res = await fetch(`${API_URL}/route/accept`, {
+        method: 'POST',
+        headers: getTechHeaders(),
+        body: JSON.stringify({ recordId: req.id })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      console.error('Accept request sync error:', err);
+      showToast('Added locally — will sync when online');
+    }
+  }
+}
+
+// ---------- Ticket Execution Modal ----------
+function openTicketModal(tkId) {
+  const tk = routeTickets.find(t => t.id === tkId);
+  if (!tk) return;
+  activeTicketId = tkId;
+  currentPhotos = { ...(tk.photos || {}) };
+
+  $('mManifest').textContent = tk.manifest;
+  $('mWindow').textContent = tk.window;
+  $('mClient').textContent = tk.client;
+  $('mAddress').textContent = tk.address;
+  $('mAccessNote').textContent = tk.accessNote || 'Standard indoor/outdoor trap access.';
+  $('mTrapSpec').textContent = `Trap Depth: ${tk.trapDepth} in • Contact: ${tk.contact || 'Manager'}`;
+  $('mMapBtn').href = mapUrl(tk.address);
+  const trapPhotoBtn = $('mTrapPhotoBtn');
+  if (trapPhotoBtn) {
+    if (tk.trapPhotoUrl) {
+      trapPhotoBtn.href = tk.trapPhotoUrl;
+      trapPhotoBtn.style.display = '';
+    } else {
+      trapPhotoBtn.style.display = 'none';
+    }
+  }
+
+  const cleanPhone = (tk.phone || '').replace(/[^\d+]/g, '');
+  if (cleanPhone) {
+    $('mCallBtn').href = `tel:${cleanPhone}`;
+    $('mCallBtn').style.display = '';
+  } else {
+    $('mCallBtn').style.display = 'none';
+  }
+
+  $('mFogInput').value = tk.fogInches !== null ? tk.fogInches : '';
+  $('mNextDays').value = String(tk.nextDays || 30);
+  $('mCondition').value = tk.condition || 'Baffles, lid seal, piping: OK';
+  $('mNotes').value = tk.notes || '';
+  $('mSubmitBtn').textContent = tk.status === 'done' ? '✓ Update Report' : '✓ Complete & Publish';
+
+  clearSignature();
+  if (tk.hasSig) stampSavedSignature();
+
+  renderPhotoSlots();
+  updateFogPreview();
+  $('ticketModal').classList.add('open');
+}
+
+function closeTicketModal() {
+  $('ticketModal').classList.remove('open');
+  activeTicketId = null;
+}
+
+function setFogValue(val) {
+  $('mFogInput').value = val.toFixed(1);
+  updateFogPreview();
+}
+
+function nudgeFogValue(delta) {
+  const cur = parseFloat($('mFogInput').value) || 0;
+  $('mFogInput').value = Math.min(48, Math.max(0, cur + delta)).toFixed(1);
+  updateFogPreview();
+}
+
+function updateFogPreview() {
+  const tk = routeTickets.find(t => t.id === activeTicketId);
+  if (!tk) return;
+  const val = parseFloat($('mFogInput').value);
+  const pill = $('mBylawAlert');
+  const calc = $('mFogCalc');
+
+  if (isNaN(val) || val < 0) {
+    calc.textContent = '--';
+    pill.className = 'bylaw-pill';
+    pill.textContent = 'Tap a reading or type inches';
+    return;
+  }
+
+  const pct = Math.round((val / tk.trapDepth) * 100);
+  calc.textContent = `${val.toFixed(1)} in / ${tk.trapDepth} in`;
+
+  if (pct >= 25) {
+    pill.className = 'bylaw-pill bad';
+    pill.textContent = `${pct}% FOG — Exceeded 25% Limit`;
+  } else if (pct >= 20) {
+    pill.className = 'bylaw-pill warn';
+    pill.textContent = `${pct}% FOG — Near 25% Limit`;
+  } else {
+    pill.className = 'bylaw-pill ok';
+    pill.textContent = `${pct}% FOG — Compliant (<25%)`;
+  }
+}
+
+// ---------- 3-Slot Camera Capture & Desktop Sample Helper ----------
+const PHOTO_SLOTS = ['Before Pump', 'Cleaned Trap', 'Logged on Site'];
+
+function renderPhotoSlots() {
+  $('photoGrid').innerHTML = PHOTO_SLOTS.map(slot => {
+    const src = currentPhotos[slot];
+    if (src) {
+      return `
+        <div class="photo-slot attached" onclick="triggerCamera('${slot}')">
+          <img class="thumb" src="${src}" alt="${slot}">
+          <span class="slot-badge">✓ ${slot}</span>
+          <button type="button" class="clear-photo" onclick="event.stopPropagation();removePhoto('${slot}')" aria-label="Remove">✕</button>
+        </div>
+      `;
+    }
+    return `
+      <button type="button" class="photo-slot" onclick="triggerCamera('${slot}')">
+        <span class="ico">📷</span>
+        <span class="title">${slot}</span>
+        <span class="status-txt">Tap to snap</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function triggerCamera(slot) {
+  pendingSlotName = slot;
+  const inp = $('cameraInput');
+  inp.value = '';
+  inp.click();
+}
+
+function removePhoto(slot) {
+  delete currentPhotos[slot];
+  renderPhotoSlots();
+}
+
+function handlePhotoFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file || !pendingSlotName) return;
+  const slot = pendingSlotName;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 480;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      currentPhotos[slot] = c.toDataURL('image/jpeg', 0.72);
+      renderPhotoSlots();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function fillDemoPhotos() {
+  const svg = body => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">' + body + '</svg>');
+  currentPhotos['Before Pump'] = svg('<rect width="240" height="240" fill="#7c5e3c"/><rect x="24" y="40" width="192" height="160" rx="12" fill="#4a3412"/><ellipse cx="120" cy="110" rx="68" ry="26" fill="#8b6914"/>');
+  currentPhotos['Cleaned Trap'] = svg('<rect width="240" height="240" fill="#94a3b8"/><rect x="24" y="40" width="192" height="160" rx="12" fill="#cbd5e1"/><rect x="44" y="64" width="14" height="80" fill="#e2e8f0"/>');
+  currentPhotos['Logged on Site'] = svg('<rect width="240" height="240" fill="#334155"/><rect x="40" y="44" width="160" height="152" rx="10" fill="#f8fafc"/><rect x="58" y="68" width="96" height="10" fill="#64748b"/><rect x="58" y="92" width="124" height="10" fill="#94a3b8"/><rect x="58" y="116" width="84" height="10" fill="#94a3b8"/>');
+  renderPhotoSlots();
+  showToast('Sample photos attached');
+}
+
+// ---------- Touch Operator Signature Pad ----------
+function initSignaturePad() {
+  const cv = $('sigCanvas');
+  const ctx = cv.getContext('2d');
+  let drawing = false;
+
+  function resize() {
+    const rect = cv.getBoundingClientRect();
+    if (!rect.width) return;
+    const prevData = hasSignature && cv.width > 0 ? cv.toDataURL('image/png') : null;
+    cv.width = rect.width * 2;
+    cv.height = rect.height * 2;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (prevData) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      img.src = prevData;
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const pt = e => {
+    const r = cv.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  };
+
+  const start = e => {
+    if (!cv.width) resize();
+    drawing = true;
+    hasSignature = true;
+    $('sigHint').style.display = 'none';
+    const p = pt(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  const move = e => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = pt(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+  const end = () => { drawing = false; };
+
+  cv.addEventListener('mousedown', start);
+  cv.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  cv.addEventListener('touchstart', start, { passive: true });
+  cv.addEventListener('touchmove', move, { passive: false });
+  cv.addEventListener('touchend', end);
+}
+
+function clearSignature() {
+  const cv = $('sigCanvas');
+  cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+  hasSignature = false;
+  $('sigHint').style.display = 'flex';
+}
+
+function stampSavedSignature() {
+  const cv = $('sigCanvas');
+  const rect = cv.getBoundingClientRect();
+  const w = rect.width || 320;
+  const h = rect.height || 86;
+  cv.width = w * 2;
+  cv.height = h * 2;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.strokeStyle = '#1e3a8a';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(24, 62);
+  ctx.bezierCurveTo(36, 16, 52, 12, 58, 36);
+  ctx.bezierCurveTo(64, 58, 48, 66, 82, 42);
+  ctx.bezierCurveTo(104, 26, 118, 52, 148, 42);
+  ctx.bezierCurveTo(176, 34, 198, 48, 228, 36);
+  ctx.stroke();
+  hasSignature = true;
+  $('sigHint').style.display = 'none';
+}
+
+async function saveTicketRecord() {
+  const tk = routeTickets.find(t => t.id === activeTicketId);
+  if (!tk) return null;
+
+  const fog = parseFloat($('mFogInput').value);
+  if (isNaN(fog) || fog < 0) {
+    $('mFogInput').focus();
+    return null;
+  }
+
+  const submitBtn = $('mSubmitBtn');
+  const textBtn = $('mCompleteTextBtn');
+  const prevSubmitText = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Publishing...'; }
+  if (textBtn) textBtn.disabled = true;
+
+  tk.fogInches = fog;
+  tk.nextDays = parseInt($('mNextDays').value, 10);
+  tk.condition = $('mCondition').value;
+  tk.notes = $('mNotes').value.trim() || `${tk.condition}. Full pump-out completed.`;
+  tk.photos = { ...currentPhotos };
+  tk.hasSig = hasSignature;
+
+  const signatureDataUrl = hasSignature ? $('sigCanvas').toDataURL('image/png') : null;
+  let syncedLive = false;
+
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 20000);
+    const res = await fetch(`${API_URL}/manifest`, {
+      method: 'POST',
+      headers: getTechHeaders(),
+      signal: controller.signal,
+      body: JSON.stringify({
+        manifest: tk.manifest,
+        requestRecordId: tk.requestRecordId || (/^rec[a-zA-Z0-9]{14}$/.test(tk.id) ? tk.id : null),
+        clientProfileId: tk.clientProfileId || null,
+        serviceDate: new Date().toLocaleDateString('en-CA'),
+        fogInches: tk.fogInches,
+        nextDays: tk.nextDays,
+        condition: tk.condition,
+        notes: tk.notes,
+        technician: 'CWSC Operator',
+        signedAt: new Date().toISOString(),
+        photos: currentPhotos,
+        signatureDataUrl
+      })
+    });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    syncedLive = true;
+  } catch (err) {
+    console.error('Manifest publish error:', err);
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevSubmitText; }
+    if (textBtn) textBtn.disabled = false;
+  }
+
+  tk.status = 'done';
+  saveState();
+  closeTicketModal();
+  renderAll();
+  return { tk, syncedLive };
+}
+
+async function completeTicket(e) {
+  e.preventDefault();
+  const result = await saveTicketRecord();
+  if (!result) return;
+  const { tk, syncedLive } = result;
+  showToast(
+    syncedLive ? `✓ Published ${tk.manifest} to Airtable` : `Saved ${tk.manifest} locally (offline)`,
+    '💬 Text Receipt',
+    () => triggerKitchenSMS(tk.id, 'complete')
+  );
+}
+
+async function completeAndText(e) {
+  e.preventDefault();
+  const result = await saveTicketRecord();
+  if (!result) return;
+  triggerKitchenSMS(result.tk.id, 'complete');
+}
+
+// ---------- Quick Add Walk-In / Phone Job ----------
+function openNewJobModal() {
+  $('njClient').value = '';
+  $('njAddress').value = '';
+  $('njContact').value = '';
+  $('njPhone').value = '';
+  $('njNote').value = '';
+  $('newJobModal').classList.add('open');
+}
+function closeNewJobModal() { $('newJobModal').classList.remove('open'); }
+
+function addQuickJob(e) {
+  e.preventDefault();
+  const client = $('njClient').value.trim();
+  const address = $('njAddress').value.trim();
+  if (!client || !address) return;
+
+  routeTickets.unshift({
+    id: 'tk' + Date.now(),
+    requestRecordId: null,
+    clientProfileId: null,
+    manifest: makeManifestId(),
+    client,
+    contact: $('njContact').value.trim() || 'Manager',
+    phone: $('njPhone').value.trim(),
+    address,
+    window: $('njWindow').value,
+    trapDepth: parseInt($('njDepth').value, 10) || 24,
+    accessNote: $('njNote').value.trim() || 'Standard trap access.',
+    status: 'pending',
+    remindedSent: false,
+    enRouteSent: false,
+    receiptSent: false,
+    fogInches: null,
+    nextDays: 30,
+    condition: 'Baffles, lid seal, piping: OK',
+    notes: '',
+    photos: {},
+    hasSig: false
+  });
+
+  saveState();
+  closeNewJobModal();
+  renderAll();
+  showToast(`Added ${client} to route`);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeTicketModal(); closeNewJobModal(); closeSmsModal(); }
+});
+
+loadState();
+initSignaturePad();
+renderAll();
+syncRouteFromServer(false);
+</script>
+</body>
+</html>
