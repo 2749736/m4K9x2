@@ -399,7 +399,7 @@ td.r,th.r{text-align:right}
         </div>
         <div class="sheet-foot">
           <button type="button" class="btn small secondary" onclick="closeBookingModal()">Cancel</button>
-          <button type="submit" class="btn primary">Send Cleaning Request</button>
+          <button type="submit" id="bookSubmitBtn" class="btn primary">Send Cleaning Request</button>
         </div>
       </form>
     </div>
@@ -431,6 +431,8 @@ const CONFIG = {
 let allServiceRecords = [];
 let currentRecordData = null;
 let currentRecord = null;
+let currentProfileId = null;
+let currentClientInfo = { company: '', contact: '', phone: '', email: '', address: '' };
 let nextDueDateStr = null;
 let selectedWindow = 'Pre-Prep (Before 8:00 AM)';
 let ledgerExpanded = false;
@@ -871,6 +873,7 @@ function syncBookingDate() {
 }
 
 function openBookingModal() {
+  $('bookDate').min = new Date().toLocaleDateString('en-CA');
   $('bookFormWrap').style.display = '';
   $('bookConfirmWrap').style.display = 'none';
   $('bookFacilitySubtitle').textContent = `${$('bizName').textContent} • ${$('bizAddress').textContent}`;
@@ -879,17 +882,58 @@ function openBookingModal() {
 }
 function closeBookingModal() { $('bookModal').classList.remove('open'); }
 
-function submitBooking(e) {
+async function submitBooking(e) {
   e.preventDefault();
   const dateVal = $('bookDate').value;
   const niceDate = fmtLong(dateVal);
+  const urgEl = $('bookUrgency');
+  const urgLabel = urgEl && urgEl.options[urgEl.selectedIndex] ? urgEl.options[urgEl.selectedIndex].text : 'Standard';
+  const notesVal = ($('bookNotes').value || '').trim();
+  const submitBtn = $('bookSubmitBtn');
 
-  $('bookFormWrap').style.display = 'none';
-  $('bookConfirmWrap').style.display = '';
-  $('bookConfirmMsg').textContent = `We've sent your pump-out request for ${niceDate} (${selectedWindow}). You'll receive confirmation shortly.`;
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+  }
 
-  $('bookedBannerText').innerHTML = `<strong>✓ Cleaning Requested:</strong> Scheduled for <strong>${esc(niceDate)}</strong> (${esc(selectedWindow)}).`;
-  $('bookedBanner').classList.add('show');
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(`${CONFIG.apiUrl}/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        company: currentClientInfo.company || CONFIG.targetClient || 'Portal Client',
+        name: currentClientInfo.contact || 'Kitchen Manager',
+        email: currentClientInfo.email || 'portal@calgarywastewater.ca',
+        phone: currentClientInfo.phone || '(587) 330-0977',
+        location: currentClientInfo.address || 'Calgary, AB',
+        window: selectedWindow,
+        targetDate: dateVal,
+        notes: `[Portal Re-Book | ${urgLabel}] ${notesVal}`.trim(),
+        clientProfileId: currentProfileId
+      })
+    });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    $('bookFormWrap').style.display = 'none';
+    $('bookConfirmWrap').style.display = '';
+    $('bookConfirmMsg').textContent = `We've logged your pump-out request for ${niceDate} (${selectedWindow}). You'll receive confirmation shortly.`;
+
+    $('bookedBannerText').innerHTML = `<strong>✓ Cleaning Requested:</strong> Target date <strong>${esc(niceDate)}</strong> (${esc(selectedWindow)}).`;
+    $('bookedBanner').classList.add('show');
+    showToast('✓ Cleaning request sent to dispatch');
+  } catch (err) {
+    console.error('Portal booking error:', err);
+    showToast('Could not send request — please call (587) 330-0977');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Cleaning Request';
+    }
+  }
 }
 
 document.addEventListener('keydown', e => {
@@ -921,19 +965,33 @@ async function fetchDashboardData() {
     $('accessGate').style.display = 'none';
     $('dashboardWrap').style.display = '';
 
+    currentProfileId = profileData.id || null;
     const p = profileData.fields || {};
     const set = (id, v) => { if (v && v !== 'N/A') $(id).textContent = v; };
     const bizName = getFieldByKeyword(p, 'Legal Name / Company Name', 'Legal Name', 'Business Name', 'Company');
+    const bizAddr = getFieldByKeyword(p, 'Service Address / Location', 'Service Address', 'Location');
+    const bizPhone = getFieldByKeyword(p, 'Primary Phone Number', 'Primary Phone', 'Phone');
+    const bizEmail = getFieldByKeyword(p, 'Primary Email Address', 'Primary Email', 'Email');
+    const bizContact = getFieldByKeyword(p, 'Primary Contact Name', 'Primary Contact', 'Contact');
+
+    currentClientInfo = {
+      company: bizName !== 'N/A' ? bizName : '',
+      address: bizAddr !== 'N/A' ? bizAddr : '',
+      phone: bizPhone !== 'N/A' ? bizPhone : '',
+      email: bizEmail !== 'N/A' ? bizEmail : '',
+      contact: bizContact !== 'N/A' ? bizContact : ''
+    };
+
     if (bizName && bizName !== 'N/A') {
       CONFIG.targetClient = bizName;
       document.title = `${bizName} — Calgary Wastewater Compliance`;
     }
 
     set('bizName', bizName);
-    set('bizAddress', getFieldByKeyword(p, 'Service Address / Location', 'Service Address', 'Location'));
-    set('bizPhone', getFieldByKeyword(p, 'Primary Phone Number', 'Primary Phone', 'Phone'));
-    set('bizEmail', getFieldByKeyword(p, 'Primary Email Address', 'Primary Email', 'Email'));
-    set('bizContact', getFieldByKeyword(p, 'Primary Contact Name', 'Primary Contact', 'Contact'));
+    set('bizAddress', bizAddr);
+    set('bizPhone', bizPhone);
+    set('bizEmail', bizEmail);
+    set('bizContact', bizContact);
     const lic = getFieldByKeyword(p, 'City Business License #', 'Business License', 'License');
     set('bizLicense', lic);
     if (lic && lic !== 'N/A') $('bizLicenseInline').textContent = `• License #${lic}`;
